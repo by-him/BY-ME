@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BY HIM · Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fragment+Mono&family=Inter:wght@400;500;700&family=Cairo:wght@400;700;900&family=Anton&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #03020d;
+      --accent: #7f00ff;
+      --accent-rgb: 127,0,255;
+      --cyan: #22d3ee;
+      --cyan-rgb: 34,211,238;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --glass: rgba(8,4,24,0.85);
+      --border: rgba(255,255,255,0.08);
+      --text: #e2e8f0;
+      --text-muted: rgba(255,255,255,0.35);
+      --radius: 16px;
+      --font: 'Space Grotesk', sans-serif;
+      --mono: 'Fragment Mono', monospace;
+    }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 50% at 10% 10%, rgba(127,0,255,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 80%, rgba(34,211,238,0.07) 0%, transparent 55%),
+        var(--bg);
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    ::-webkit-scrollbar-thumb { background: rgba(127,0,255,0.4); border-radius: 99px; }
+
+    /* ════════════════════════════════════
+       LOGIN SCREEN
+    ════════════════════════════════════ */
+    #loginScreen {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: rgba(6,4,18,0.96);
+      border: 1px solid rgba(var(--accent-rgb),0.22);
+      border-radius: 24px;
+      padding: 40px 32px 32px;
+      width: 100%; max-width: 360px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 60px rgba(127,0,255,0.06);
+      backdrop-filter: blur(40px);
+      animation: cardFloat 6s ease-in-out infinite;
+    }
+    @keyframes cardFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    .login-topbar { position:absolute; top:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,transparent,var(--accent),var(--cyan),transparent); }
+    .login-emblem {
+      width: 68px; height: 68px; margin: 0 auto 20px;
+      border-radius: 18px;
+      background: rgba(127,0,255,0.1);
+      border: 1px solid rgba(127,0,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 0 28px rgba(127,0,255,0.2);
+    }
+    .login-title {
+      font-size: 1.3rem; font-weight: 700; color: #fff;
+      text-align: center; letter-spacing: 1px; margin-bottom: 4px;
+    }
+    .login-sub {
+      font-family: var(--mono); font-size: 0.45rem; letter-spacing: 5px;
+      color: rgba(127,0,255,0.6); text-align: center; text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .login-input-wrap { position: relative; margin-bottom: 12px; }
+    .login-input-wrap i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: rgba(127,0,255,0.5); font-size: 0.85rem;
+    }
+    .login-inp {
+      width: 100%; height: 50px;
+      background: rgba(127,0,255,0.06);
+      border: 1px solid rgba(127,0,255,0.22);
+      border-radius: 12px;
+      color: #fff; font-family: var(--font); font-size: 0.9rem;
+      padding: 0 14px 0 40px;
+      outline: none; transition: all 0.22s;
+    }
+    .login-inp:focus { background: rgba(127,0,255,0.1); border-color: rgba(127,0,255,0.6);
+      box-shadow: 0 0 0 3px rgba(127,0,255,0.12); }
+    .login-err { font-size: 0.72rem; color: #f87171; min-height: 20px; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px; opacity: 0; transition: opacity 0.2s; }
+    .login-err.show { opacity: 1; }
+    .login-btn {
+      width: 100%; height: 50px;
+      background: linear-gradient(135deg, rgba(127,0,255,0.3), rgba(127,0,255,0.15));
+      border: 1px solid rgba(127,0,255,0.5); border-radius: 14px;
+      color: #fff; font-family: var(--font); font-weight: 700;
+      font-size: 0.9rem; letter-spacing: 2px; cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34,1.3,0.64,1);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .login-btn:hover { background: linear-gradient(135deg, rgba(127,0,255,0.5), rgba(127,0,255,0.3));
+      border-color: rgba(127,0,255,0.9); box-shadow: 0 0 28px rgba(127,0,255,0.3); transform: translateY(-2px); }
+    .login-btn:active { transform: scale(0.97); }
+
+    /* ════════════════════════════════════
+       APP SHELL (shown after login)
+    ════════════════════════════════════ */
+    #appShell { display: none; flex-direction: column; min-height: 100vh; }
+    #appShell.visible { display: flex; }
+
+    /* ── Top Nav Bar ── */
+    .topnav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(4,2,14,0.96); backdrop-filter: blur(40px);
+      border-bottom: 1px solid rgba(127,0,255,0.12);
+      padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+      flex-shrink: 0;
+    }
+    .topnav-brand {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .topnav-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(127,0,255,0.15); border: 1px solid rgba(127,0,255,0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: #a78bfa;
+    }
+    .topnav-name { font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; color: #fff; }
+    .topnav-name span { color: rgba(127,0,255,0.8); }
+    .topnav-right { display: flex; align-items: center; gap: 10px; }
+    .topnav-status {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 99px;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.25);
+      font-size: 0.65rem; font-family: var(--mono); letter-spacing: 2px; color: #34d399;
+    }
+    .topnav-status-dot { width: 6px; height: 6px; border-radius: 50%;
+      background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.7); animation: dotPulse 2s infinite; }
+    @keyframes dotPulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    .topnav-logout {
+      padding: 7px 14px; border-radius: 10px;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+      color: #f87171; font-size: 0.72rem; cursor: pointer; transition: all 0.2s;
+    }
+    .topnav-logout:hover { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.5); }
+
+    /* ── Main Layout ── */
+    .app-body {
+      display: flex; flex: 1; overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      background: rgba(4,2,14,0.7);
+      border-right: 1px solid rgba(255,255,255,0.05);
+      display: flex; flex-direction: column;
+      padding: 16px 12px;
+      gap: 4px;
+      overflow-y: auto;
+    }
+    .sidebar-section { font-family: var(--mono); font-size: 0.4rem; letter-spacing: 4px;
+      color: rgba(255,255,255,0.18); text-transform: uppercase; padding: 8px 8px 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer; transition: all 0.2s;
+      color: rgba(255,255,255,0.38); font-size: 0.82rem;
+    }
+    .nav-item i { width: 16px; text-align: center; font-size: 0.82rem; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.65); }
+    .nav-item.active {
+      background: rgba(127,0,255,0.12); border-color: rgba(127,0,255,0.3);
+      color: #c084fc;
+    }
+    .nav-badge {
+      margin-left: auto; background: rgba(239,68,68,0.8); color: #fff;
+      font-size: 0.55rem; font-weight: 700; min-width: 18px; height: 18px;
+      border-radius: 99px; padding: 0 5px;
+      display: none; align-items: center; justify-content: center;
+    }
+    .nav-badge.show { display: flex; }
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .mobile-tabs { display: flex !important; }
+    }
+    .mobile-tabs {
+      display: none; overflow-x: auto; padding: 8px;
+      gap: 6px; border-bottom: 1px solid rgba(255,255,255,0.05);
+      flex-shrink: 0; scrollbar-width: none;
+    }
+    .mobile-tabs::-webkit-scrollbar { display: none; }
+    .mtab {
+      flex-shrink: 0; padding: 7px 14px; border-radius: 99px;
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.35); font-size: 0.72rem; cursor: pointer;
+      white-space: nowrap; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+    }
+    .mtab.active { background: rgba(127,0,255,0.15); border-color: rgba(127,0,255,0.4); color: #c084fc; }
+
+    /* ── Content Area ── */
+    .content { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    /* chat panel takes full height without extra scroll */
+    #panel-chat.panel.active { padding: 0; overflow: hidden; height: 100%; }
+
+    /* ── Panels ── */
+    .panel { display: none; flex-direction: column; gap: 16px; }
+    .panel.active { display: flex; }
+
+    /* ── Cards ── */
+    .card {
+      background: rgba(8,4,22,0.75);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(20px);
+    }
+    .card-title {
+      font-family: var(--mono); font-size: 0.55rem; letter-spacing: 4px;
+      color: rgba(255,255,255,0.28); text-transform: uppercase; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title i { font-size: 0.7rem; }
+
+    /* ── Stat grid ── */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .stat-box {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px; padding: 14px 12px; text-align: center;
+      transition: all 0.2s;
+    }
+    .stat-box:hover { border-color: rgba(127,0,255,0.25); background: rgba(127,0,255,0.04); }
+    .stat-num { font-size: 1.8rem; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+    .stat-lbl { font-size: 0.62rem; color: var(--text-muted); font-family: var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ── Input + Button ── */
+    .inp {
+      width: 100%; padding: 11px 14px; border-radius: 11px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; font-family: var(--font); font-size: 0.85rem; outline: none;
+      transition: all 0.2s; margin-bottom: 8px;
+    }
+    .inp:focus { border-color: rgba(127,0,255,0.6); background: rgba(127,0,255,0.07);
+      box-shadow: 0 0 0 3px rgba(127,0,255,0.1); }
+    .inp::placeholder { color: rgba(255,255,255,0.2); }
+    textarea.inp { resize: vertical; min-height: 80px; }
+    select.inp { cursor: pointer; }
+
+    .btn {
+      padding: 10px 18px; border-radius: 11px;
+      border: 1px solid rgba(127,0,255,0.4);
+      background: rgba(127,0,255,0.12); color: #c084fc;
+      font-family: var(--font); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn:hover { background: rgba(127,0,255,0.22); border-color: rgba(127,0,255,0.7);
+      color: #fff; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.97); }
+    .btn.full { width: 100%; justify-content: center; }
+    .btn.green { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.1); color: #34d399; }
+    .btn.green:hover { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.7); color:#fff; }
+    .btn.red { border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.08); color: #f87171; }
+    .btn.red:hover { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.65); color: #fff; }
+    .btn.amber { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.1); color: #fbbf24; }
+    .btn.amber:hover { background: rgba(245,158,11,0.2); border-color: rgba(245,158,11,0.7); color:#fff; }
+    .btn.cyan { border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.1); color: #22d3ee; }
+    .btn.cyan:hover { background: rgba(34,211,238,0.2); border-color: rgba(34,211,238,0.7); color:#fff; }
+
+    /* ── Student radar cards ── */
+    .stu-card {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(8,4,22,0.65); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px; padding: 12px 14px; transition: all 0.2s; margin-bottom: 8px;
+    }
+    .stu-card:hover { border-color: rgba(127,0,255,0.25); background: rgba(127,0,255,0.03); }
+    .stu-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700; color: #fff; flex-shrink: 0;
+      position: relative;
+    }
+    .stu-dot {
+      position: absolute; bottom: 0; right: 0;
+      width: 11px; height: 11px; border-radius: 50%;
+      border: 2px solid #03020d;
+    }
+    .stu-info { flex: 1; min-width: 0; }
+    .stu-name { font-weight: 600; font-size: 0.88rem; color: #fff; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; }
+    .stu-status { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; }
+    .stu-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .badge-chip {
+      font-size: 0.58rem; padding: 2px 7px; border-radius: 99px;
+      border: 1px solid; font-weight: 600;
+    }
+    .badge-kicked { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.35); color: #f87171; }
+    .badge-cheat { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: #fbbf24; }
+    .stu-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .act-btn {
+      width: 32px; height: 32px; border-radius: 9px; border: 1px solid;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; transition: all 0.2s; background: transparent;
+    }
+    .act-btn:hover { transform: scale(1.12); }
+    .act-msg { border-color: rgba(34,211,238,0.3); color: #22d3ee; background: rgba(34,211,238,0.07); }
+    .act-kick { border-color: rgba(245,158,11,0.3); color: #fbbf24; background: rgba(245,158,11,0.07); }
+    .act-unkick { border-color: rgba(16,185,129,0.35); color: #34d399; background: rgba(16,185,129,0.07); }
+    .act-del { border-color: rgba(239,68,68,0.35); color: #f87171; background: rgba(239,68,68,0.07); }
+
+    /* ── Student management row ── */
+    .stu-mgmt-row {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(8,4,22,0.65); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 8px;
+    }
+    .stu-code {
+      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 2px;
+      background: rgba(127,0,255,0.1); border: 1px solid rgba(127,0,255,0.25);
+      border-radius: 8px; padding: 4px 10px; color: #c084fc; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .stu-code:hover { background: rgba(127,0,255,0.2); }
+
+    /* ── Analytics ── */
+    .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .analytics-card {
+      background: rgba(8,4,22,0.65); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px;
+      transition: all 0.2s;
+    }
+    .analytics-card:hover { border-color: rgba(127,0,255,0.2); }
+    .ac-label { font-family: var(--mono); font-size: 0.48rem; letter-spacing: 3px;
+      color: var(--text-muted); text-transform: uppercase; }
+    .ac-num { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+    .ac-sub { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── Exam Timer control ── */
+    .timer-card {
+      background: rgba(8,4,22,0.7); border: 1px solid rgba(127,0,255,0.18);
+      border-radius: var(--radius); padding: 20px; text-align: center;
+    }
+    .timer-display {
+      font-family: var(--mono); font-size: 3rem; font-weight: 700;
+      color: #c084fc; letter-spacing: 4px;
+      background: rgba(127,0,255,0.1); border: 1px solid rgba(127,0,255,0.3);
+      border-radius: 14px; padding: 16px 24px; display: inline-block;
+      margin: 12px 0;
+    }
+    .timer-display.danger { color: #f87171; border-color: rgba(239,68,68,0.5);
+      background: rgba(239,68,68,0.1); animation: timerDanger 0.8s ease-in-out infinite; }
+    @keyframes timerDanger { 0%,100%{box-shadow:0 0 12px rgba(239,68,68,0.3);} 50%{box-shadow:0 0 24px rgba(239,68,68,0.7);} }
+    .timer-btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+    /* ── Q-Bank ── */
+    .qb-item {
+      background: rgba(8,4,22,0.6); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .qb-num { font-family: var(--mono); font-size: 0.65rem; color: var(--accent);
+      min-width: 24px; padding-top: 2px; }
+    .qb-q { flex: 1; font-size: 0.82rem; line-height: 1.5; }
+    .qb-check { flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px;
+      border: 1.5px solid rgba(255,255,255,0.15); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .qb-check.selected { background: rgba(127,0,255,0.25); border-color: rgba(127,0,255,0.6); color: #c084fc; }
+
+    /* ── Broadcast ── */
+    .broadcast-banner {
+      background: linear-gradient(135deg, rgba(34,211,238,0.1), rgba(34,211,238,0.05));
+      border: 1px solid rgba(34,211,238,0.25); border-radius: var(--radius); padding: 16px;
+    }
+
+    /* ── Announcements ── */
+    .ann-card {
+      background: rgba(8,4,22,0.6); border: 1px solid rgba(245,158,11,0.12);
+      border-radius: 13px; padding: 12px 14px; margin-bottom: 8px; position: relative;
+    }
+    .ann-text { font-size: 0.85rem; line-height: 1.5; color: rgba(255,255,255,0.8); }
+    .ann-meta { font-size: 0.62rem; color: var(--text-muted); margin-top: 5px; }
+    .ann-del {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+      color: #f87171; width: 28px; height: 28px; border-radius: 8px;
+      cursor: pointer; font-size: 0.7rem; transition: all 0.2s;
+    }
+    .ann-del:hover { background: rgba(239,68,68,0.2); }
+
+    /* ══════════════════════════════════
+       CHAT — Full student-style redesign
+    ══════════════════════════════════ */
+    #panel-chat { gap: 0 !important; }
+
+    .chat-shell {
+      display: flex; flex-direction: column; flex: 1;
+      background: rgba(6,4,18,0.96);
+      border: 1px solid rgba(127,0,255,0.25);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04) inset;
+      min-height: 70vh;
+    }
+
+    /* header */
+    .chat-shell-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px 12px;
+      background: linear-gradient(135deg, rgba(80,0,180,0.5), rgba(20,0,60,0.6));
+      border-bottom: 1px solid rgba(127,0,255,0.2);
+      flex-shrink: 0;
+    }
+    .chat-shell-left { display: flex; align-items: center; gap: 10px; }
+    .chat-shell-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, #7f00ff, #22d3ee);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; color: #fff;
+      box-shadow: 0 0 14px rgba(127,0,255,0.55);
+    }
+    .chat-shell-title {
+      font-family: 'Anton', sans-serif; font-size: 1rem; letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fff, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1;
+    }
+    .chat-shell-sub {
+      font-size: 0.6rem; color: rgba(255,255,255,0.35); display: block;
+    }
+    .chat-shell-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* online count chip */
+    .chat-online-chip {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 99px;
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25);
+      font-size: 0.62rem; color: #34d399; font-family: var(--mono); letter-spacing: 1px;
+    }
+    .chat-online-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.7);
+      animation: dotPulse 2s infinite;
+    }
+
+    /* messages area */
+    #chatMsgsArea {
+      flex: 1; padding: 14px 14px 8px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      scrollbar-width: thin; scrollbar-color: rgba(127,0,255,0.3) transparent;
+    }
+    #chatMsgsArea::-webkit-scrollbar { width: 3px; }
+    #chatMsgsArea::-webkit-scrollbar-thumb { background: rgba(127,0,255,0.4); border-radius: 99px; }
+
+    /* ── Base message line ── */
+    .m-line {
+      position: relative;
+      animation: msgPop 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes msgPop { 0%{opacity:0;transform:scale(0.88) translateY(8px);} 100%{opacity:1;transform:scale(1) translateY(0);} }
+    .m-text { font-size: 0.875rem; line-height: 1.55; word-break: break-word; }
+    .m-time { font-size: 0.58rem; display: block; margin-top: 5px; }
+
+    /* ── Student messages — left side, subtle ── */
+    .m-student {
+      align-self: flex-start;
+      max-width: 78%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 4px 18px 18px 18px;
+      padding: 9px 13px;
+      color: rgba(255,255,255,0.82);
+    }
+    .m-student .m-sender {
+      font-size: 0.65rem; font-weight: 700;
+      color: rgba(167,139,250,0.75); display: block; margin-bottom: 3px;
+    }
+    .m-student .m-time { color: rgba(255,255,255,0.25); text-align: left; }
+
+    /* ══ TEACHER messages — FULL WIDTH, ROYAL GOLD DESIGN ══ */
+    .m-admin-sent {
+      align-self: stretch;
+      width: 100%;
+      position: relative;
+      background: linear-gradient(135deg,
+        rgba(12,6,30,0.97) 0%,
+        rgba(20,10,50,0.97) 40%,
+        rgba(12,6,30,0.97) 100%);
+      border: 1px solid rgba(251,191,36,0.35);
+      border-left: 4px solid #f59e0b;
+      border-radius: 0 16px 16px 0;
+      padding: 14px 18px 12px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(251,191,36,0.08),
+        0 4px 32px rgba(245,158,11,0.12),
+        0 0 60px rgba(127,0,255,0.08);
+      animation: teacherPop 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards,
+                 teacherGlow 3s ease-in-out 0.4s infinite;
+    }
+    @keyframes teacherPop {
+      0%  { opacity:0; transform:scaleX(0.92) translateX(-8px); box-shadow:0 0 0 6px rgba(245,158,11,0.15); }
+      60% { box-shadow:0 0 0 3px rgba(245,158,11,0.1); }
+      100%{ opacity:1; transform:scaleX(1)   translateX(0);   box-shadow:0 4px 32px rgba(245,158,11,0.12); }
+    }
+    @keyframes teacherGlow {
+      0%,100%{ box-shadow: 0 4px 32px rgba(245,158,11,0.10), 0 0 60px rgba(127,0,255,0.06); }
+      50%    { box-shadow: 0 4px 40px rgba(245,158,11,0.20), 0 0 80px rgba(127,0,255,0.12); }
+    }
+    /* shimmer sweep */
+    .m-admin-sent::before {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(251,191,36,0.07), transparent);
+      animation: shimmerSweep 4s ease-in-out 0.5s infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmerSweep { 0%{left:-100%} 40%,100%{left:200%} }
+
+    /* teacher badge row */
+    .m-admin-badge {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .m-admin-name-tag {
+      display: flex; align-items: center; gap: 7px;
+    }
+    .m-admin-crown {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(251,191,36,0.15));
+      border: 1px solid rgba(251,191,36,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; color: #fbbf24;
+      box-shadow: 0 0 10px rgba(245,158,11,0.3);
+    }
+    .m-admin-label {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.78rem; letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .m-teacher-pill {
+      font-family: 'Fragment Mono', monospace;
+      font-size: 0.42rem; letter-spacing: 3px;
+      padding: 3px 8px; border-radius: 99px;
+      background: rgba(251,191,36,0.1);
+      border: 1px solid rgba(251,191,36,0.3);
+      color: rgba(251,191,36,0.7);
+    }
+    .m-admin-sent .m-text {
+      font-size: 0.92rem; line-height: 1.6;
+      color: rgba(255,255,255,0.92);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 500;
+    }
+    .m-admin-sent .m-time {
+      text-align: right; color: rgba(251,191,36,0.45);
+      font-family: 'Fragment Mono', monospace; letter-spacing: 1px;
+    }
+    /* delete btn on teacher msg */
+    .m-del-btn {
+      position: absolute; top: 8px; right: 10px;
+      opacity: 0; transition: opacity 0.2s;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+      color: #f87171; width: 22px; height: 22px; border-radius: 6px;
+      cursor: pointer; font-size: 0.6rem; display: flex; align-items: center; justify-content: center;
+    }
+    .m-admin-sent:hover .m-del-btn,
+    .m-student:hover .m-del-btn { opacity: 1; }
+
+    /* quick-reply chips */
+    .quick-replies {
+      display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 2px;
+    }
+    .qr-chip {
+      padding: 5px 12px; border-radius: 99px; font-size: 0.7rem;
+      border: 1px solid rgba(127,0,255,0.3); background: rgba(127,0,255,0.08);
+      color: #c084fc; cursor: pointer; white-space: nowrap; transition: all 0.18s;
+      font-family: 'Cairo', sans-serif;
+    }
+    .qr-chip:hover { background: rgba(127,0,255,0.2); border-color: rgba(127,0,255,0.7); color:#fff; transform:translateY(-1px); }
+
+    /* emoji picker */
+    .emoji-btn {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; color: rgba(255,255,255,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer; transition: all 0.2s;
+    }
+    .emoji-btn:hover { background: rgba(255,255,255,0.12); color:#fff; }
+    .emoji-picker-popup {
+      position: absolute; bottom: 70px; left: 12px;
+      background: rgba(6,3,18,0.98); border: 1px solid rgba(127,0,255,0.25);
+      border-radius: 16px; padding: 10px; display: none;
+      grid-template-columns: repeat(8,1fr); gap: 4px; backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6); z-index: 50;
+    }
+    .emoji-picker-popup.open { display: grid; }
+    .ep-btn { font-size: 1.1rem; padding: 4px; border-radius: 7px; cursor: pointer;
+      background: none; border: none; transition: all 0.15s; }
+    .ep-btn:hover { background: rgba(255,255,255,0.1); transform:scale(1.2); }
+
+    /* input row */
+    .chat-input-row {
+      padding: 10px 12px 12px; display: flex; gap: 8px; align-items: center;
+      background: rgba(0,0,0,0.3); border-top: 1px solid rgba(255,255,255,0.05);
+      flex-shrink: 0;
+    }
+    #adminChatInp {
+      flex: 1; padding: 11px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; font-family: var(--font); font-size: 0.85rem;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #adminChatInp:focus {
+      border-color: rgba(127,0,255,0.6); box-shadow: 0 0 0 3px rgba(127,0,255,0.12);
+      background: rgba(255,255,255,0.08);
+    }
+    #adminChatInp::placeholder { color: rgba(255,255,255,0.25); }
+    .chat-send-btn {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: linear-gradient(135deg, #6b00ea, #9b00ff);
+      border: none; color: #fff; border-radius: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+      transition: all 0.2s; box-shadow: 0 4px 12px rgba(127,0,255,0.4);
+    }
+    .chat-send-btn:hover { transform: scale(1.08); box-shadow: 0 6px 16px rgba(127,0,255,0.6); }
+    .chat-send-btn:active { transform: scale(0.94); }
+
+    /* Clear button */
+    .chat-clear-btn {
+      padding: 7px 14px; border-radius: 10px;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+      color: #f87171; font-size: 0.72rem; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .chat-clear-btn:hover { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.5); }
+
+    /* empty chat */
+    .chat-empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      flex: 1; text-align: center; padding: 30px; gap: 10px;
+      color: rgba(255,255,255,0.2);
+    }
+    .chat-empty i { font-size: 2.5rem; opacity: 0.3; }
+    .chat-empty p { font-size: 0.78rem; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: rgba(8,4,22,0.97); border: 1px solid rgba(127,0,255,0.4);
+      border-radius: 14px; padding: 12px 20px; z-index: 9999;
+      font-size: 0.82rem; color: #fff; pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      display: flex; align-items: center; gap: 10px; backdrop-filter: blur(20px);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast i { color: #34d399; }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--text-muted);
+      font-size: 0.82rem; }
+    .empty-state i { font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 10px; }
+
+    /* ── Section header ── */
+    .section-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .section-hdr-title {
+      font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;
+    }
+    .section-hdr-title i { color: rgba(127,0,255,0.7); }
+
+    /* ── Cheat log ── */
+    .cheat-row {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.12);
+      border-radius: 11px; padding: 10px 13px; margin-bottom: 6px;
+    }
+    .cheat-icon { color: #f87171; font-size: 0.9rem; flex-shrink: 0; }
+    .cheat-name { font-weight: 600; font-size: 0.82rem; }
+    .cheat-type { font-size: 0.7rem; color: #f87171; opacity: 0.7; }
+    .cheat-time { font-size: 0.6rem; color: var(--text-muted); margin-left: auto; flex-shrink: 0; }
+
+    /* ── QQ Modal ── */
+    #qqModal {
+      display: none; position: fixed; inset: 0; z-index: 9000;
+      background: rgba(2,1,10,0.9); backdrop-filter: blur(20px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    #qqModal.open { display: flex; }
+    .qq-box {
+      background: rgba(6,4,18,0.98); border: 1px solid rgba(127,0,255,0.25);
+      border-radius: 24px; padding: 28px 24px; width: 100%; max-width: 440px;
+      max-height: 80vh; overflow-y: auto;
+    }
+
+    /* ── Voice Message System ── */
+    .vm-recorder {
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      padding: 20px 0;
+    }
+    .vm-rec-btn {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(127,0,255,0.25), rgba(127,0,255,0.1));
+      border: 2px solid rgba(127,0,255,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; cursor: pointer; transition: all 0.25s;
+      box-shadow: 0 0 24px rgba(127,0,255,0.2);
+    }
+    .vm-rec-btn:hover { transform: scale(1.05); box-shadow: 0 0 36px rgba(127,0,255,0.4); }
+    .vm-rec-btn.recording {
+      background: linear-gradient(135deg, rgba(239,68,68,0.4), rgba(239,68,68,0.2));
+      border-color: rgba(239,68,68,0.8);
+      animation: vmPulse 1s infinite;
+      box-shadow: 0 0 36px rgba(239,68,68,0.4);
+    }
+    @keyframes vmPulse { 0%,100%{box-shadow:0 0 24px rgba(239,68,68,0.4);} 50%{box-shadow:0 0 48px rgba(239,68,68,0.7);} }
+    .vm-timer { font-family: var(--mono); font-size: 1.2rem; color: #c084fc; letter-spacing: 4px; min-height: 28px; }
+    .vm-timer.active { color: #f87171; }
+    .vm-progress-wrap {
+      width: 100%; height: 6px; background: rgba(255,255,255,0.06);
+      border-radius: 99px; overflow: hidden; display: none;
+    }
+    .vm-progress-fill {
+      height: 100%; border-radius: 99px; width: 0%;
+      background: linear-gradient(90deg, #7f00ff, #22d3ee);
+      transition: width 0.1s linear;
+    }
+    .vm-waveform { display: flex; gap: 3px; align-items: center; height: 36px; min-width: 120px; justify-content: center; }
+    .vm-bar { width: 4px; background: rgba(127,0,255,0.4); border-radius: 2px; height: 6px; transition: height 0.08s; }
+    .vm-bar.active { background: #a78bfa; }
+    /* Voice message list */
+    .vm-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; background: rgba(127,0,255,0.05);
+      border: 1px solid rgba(127,0,255,0.15); border-radius: 14px;
+      margin-bottom: 8px; transition: all 0.2s;
+    }
+    .vm-item:hover { background: rgba(127,0,255,0.1); border-color: rgba(127,0,255,0.3); }
+    .vm-play-btn {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(127,0,255,0.2); border: 1px solid rgba(127,0,255,0.5);
+      color: #c084fc; font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .vm-play-btn:hover { background: rgba(127,0,255,0.4); transform: scale(1.1); }
+    .vm-play-btn.playing { background: rgba(34,211,238,0.2); border-color: rgba(34,211,238,0.5); color: #22d3ee; }
+    .vm-info { flex: 1; min-width: 0; }
+    .vm-info-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .vm-info-name { font-size: 0.78rem; font-weight: 600; color: #e2e8f0; }
+    .vm-info-dur { font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted); }
+    .vm-info-bar { height: 3px; background: rgba(255,255,255,0.06); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+    .vm-info-bar-fill { height: 100%; background: linear-gradient(90deg,#7f00ff,#22d3ee); border-radius: 99px; width: 0%; transition: width 0.1s linear; }
+    .vm-del-btn { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+      color: #f87171; cursor: pointer; font-size: 0.7rem; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; }
+    .vm-del-btn:hover { background: rgba(239,68,68,0.25); }
+    /* Voice overlay on student side (admin sends) */
+    #voiceOverlay {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(3,2,13,0.92); backdrop-filter: blur(20px);
+      display: none; align-items: center; justify-content: center;
+    }
+    #voiceOverlay.show { display: flex; }
+    .vo-card {
+      background: rgba(8,4,24,0.98); border: 1px solid rgba(127,0,255,0.3);
+      border-radius: 24px; padding: 32px 28px; width: 100%; max-width: 360px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 60px rgba(127,0,255,0.1);
+      animation: voSlide 0.4s cubic-bezier(0.34,1.3,0.64,1);
+    }
+    @keyframes voSlide { from{transform:translateY(40px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+    .vo-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 4px; display:flex; align-items:center; gap:8px; }
+    .vo-sub { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 20px; }
+    .vo-player { display: flex; flex-direction: column; gap: 12px; }
+    .vo-controls { display: flex; align-items: center; gap: 12px; }
+    .vo-playbtn {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(127,0,255,0.5), rgba(127,0,255,0.25));
+      border: 2px solid rgba(127,0,255,0.7);
+      color: #fff; font-size: 1.2rem; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .vo-playbtn:hover { transform: scale(1.08); box-shadow: 0 0 24px rgba(127,0,255,0.5); }
+    .vo-progress { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .vo-prog-track { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; cursor: pointer; }
+    .vo-prog-fill { height: 100%; background: linear-gradient(90deg,#7f00ff,#22d3ee); border-radius: 99px; width: 0%; transition: width 0.1s; }
+    .vo-time { font-family: var(--mono); font-size: 0.65rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+    .vo-close { width: 100%; margin-top: 14px; padding: 10px; border-radius: 12px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-muted); cursor: pointer; font-size: 0.8rem; transition: all 0.2s; }
+    .vo-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+    /* ── Poll result bar ── */
+    .poll-bar-wrap { margin-bottom: 10px; }
+    .poll-bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; }
+    .poll-bar-track { height: 10px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+    .poll-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#7f00ff,#22d3ee);
+      transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+
+    /* ── Note tags ── */
+    .note-tag-btn {
+      padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.1);
+      background: transparent; color: rgba(255,255,255,0.4);
+      font-family: var(--font); font-size: 0.72rem; cursor: pointer; transition: all 0.2s;
+    }
+    .note-tag-btn.active { background: rgba(127,0,255,0.2); border-color: rgba(127,0,255,0.5); color: #c084fc; }
+    .note-tag-btn:hover { background: rgba(255,255,255,0.06); }
+
+    /* ── Note card ── */
+    .note-card {
+      background: rgba(8,4,22,0.6); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 13px; padding: 12px 14px; margin-bottom: 8px; position: relative;
+    }
+    .note-card.concern { border-left: 3px solid #f59e0b; }
+    .note-card.praise  { border-left: 3px solid #10b981; }
+    .note-card.parent  { border-left: 3px solid #22d3ee; }
+    .note-card.general { border-left: 3px solid rgba(127,0,255,0.6); }
+    .note-student { font-size: 0.72rem; font-weight: 700; color: #a78bfa; margin-bottom: 3px; }
+    .note-body { font-size: 0.82rem; line-height: 1.4; }
+    .note-meta { font-size: 0.6rem; color: var(--text-muted); margin-top: 5px; }
+    .note-del {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+      color: #f87171; width: 26px; height: 26px; border-radius: 7px;
+      cursor: pointer; font-size: 0.65rem; transition: all 0.2s;
+    }
+    .note-del:hover { background: rgba(239,68,68,0.2); }
+
+    /* ── Group result ── */
+    .group-box {
+      background: rgba(8,4,22,0.5); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 10px 13px; margin-bottom: 8px;
+    }
+    .group-title { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 3px;
+      color: rgba(255,255,255,0.25); margin-bottom: 7px; }
+    .group-member { font-size: 0.82rem; padding: 3px 0; color: rgba(255,255,255,0.8); }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: rgba(255,255,255,0.05); margin: 8px 0; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-topbar"></div>
+    <div class="login-emblem"><i class="fas fa-shield-halved" style="color:#a78bfa;"></i></div>
+    <div class="login-title">Admin Access</div>
+    <div class="login-sub">BY HIM · CONTROL PANEL</div>
+    <div class="login-input-wrap">
+      <i class="fas fa-key"></i>
+      <input class="login-inp" type="password" id="admPassInp" placeholder="Enter admin password"
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-err" id="loginErr"><i class="fas fa-circle-xmark"></i><span id="loginErrTxt"></span></div>
+    <button class="login-btn" onclick="doLogin()">
+      <i class="fas fa-unlock-alt"></i> ENTER PANEL
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     APP SHELL
+════════════════════════════════════ -->
+<div id="appShell">
+  <!-- Top Nav -->
+  <nav class="topnav">
+    <div class="topnav-brand">
+      <div class="topnav-logo"><i class="fas fa-graduation-cap"></i></div>
+      <div>
+        <div class="topnav-name">BY <span>HIM</span> · ADMIN</div>
+      </div>
+    </div>
+    <div class="topnav-right">
+      <div class="topnav-status"><div class="topnav-status-dot"></div><span id="navStatusTxt">Loading...</span></div>
+      <button class="topnav-logout" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </nav>
+
+  <!-- Mobile Tabs -->
+  <div class="mobile-tabs">
+    <div class="mtab active" onclick="switchPanel('radar')"><i class="fas fa-radar"></i> Radar</div>
+    <div class="mtab" onclick="switchPanel('analytics')"><i class="fas fa-chart-line"></i> Analytics</div>
+    <div class="mtab" onclick="switchPanel('students')"><i class="fas fa-users"></i> Students</div>
+    <div class="mtab" onclick="switchPanel('exams')"><i class="fas fa-file-signature"></i> Exams</div>
+<div class="mtab" onclick="switchPanel('cheater')"><i class="fas fa-user-secret"></i> Cheater</div>
+    <div class="mtab" onclick="switchPanel('tools')"><i class="fas fa-tools"></i> Tools</div>
+    <div class="mtab" onclick="switchPanel('broadcast')"><i class="fas fa-satellite-dish"></i> Broadcast</div>
+    <div class="mtab" onclick="switchPanel('chat')"><i class="fas fa-comments"></i> Chat</div>
+        <div class="mtab" onclick="switchPanel('voice')"><i class="fas fa-phone"></i> المكالمات</div>
+  </div>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">Monitoring</div>
+      <div class="nav-item active" onclick="switchPanel('radar')"><i class="fas fa-radar"></i> Student Radar</div>
+      <div class="nav-item" onclick="switchPanel('analytics')"><i class="fas fa-chart-line"></i> Analytics</div>
+      <div class="nav-item" onclick="switchPanel('chat')"><i class="fas fa-comments"></i> Chat Monitor <span class="nav-badge" id="chatBadgeNav"></span></div>
+
+      <div class="sidebar-section">Management</div>
+      <div class="nav-item" onclick="switchPanel('students')"><i class="fas fa-users"></i> Student Database</div>
+      <div class="nav-item" onclick="switchPanel('exams')"><i class="fas fa-file-signature"></i> الامتحانات</div>
+<div class="nav-item" onclick="switchPanel('cheater')"><i class="fas fa-user-secret"></i> Cheater</div>
+      
+      <div class="sidebar-section">Teacher Tools</div>
+      <div class="nav-item" onclick="switchPanel('tools')"><i class="fas fa-tools"></i> Tools Center</div>
+      <div class="nav-item" onclick="switchPanel('broadcast')"><i class="fas fa-satellite-dish"></i> Broadcast</div>
+            <div class="nav-item" onclick="switchPanel('voice')"><i class="fas fa-phone"></i> المكالمات</div>
+      
+    </aside>
+
+    <!-- Content -->
+    <main class="content">
+
+      <!-- ══ RADAR PANEL ══ -->
+      <div id="panel-radar" class="panel active">
+        <div class="section-hdr">
+          <div class="section-hdr-title"><i class="fas fa-radar"></i> Student Radar</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);" id="radarMeta">Loading...</div>
+        </div>
+        <div class="card">
+          <div class="stat-grid" id="radarStats"></div>
+        </div>
+        <div id="radarList"></div>
+      </div>
+
+      <!-- ══ ANALYTICS PANEL ══ -->
+      <div id="panel-analytics" class="panel">
+        <div class="section-hdr">
+          <div class="section-hdr-title"><i class="fas fa-chart-line"></i> Analytics Dashboard</div>
+        </div>
+        <div class="analytics-grid" id="analyticsCards"></div>
+        <div class="card">
+          <div class="card-title"><i class="fas fa-list-ol"></i> Top Performing Students</div>
+          <div id="analyticsTopList"></div>
+        </div>
+        
+      </div>
+
+      <!-- ══ STUDENTS PANEL ══ -->
+      <div id="panel-students" class="panel">
+        <div class="section-hdr">
+          <div class="section-hdr-title"><i class="fas fa-users"></i> Student Database</div>
+        </div>
+        <!-- Add Student -->
+        <div class="card">
+          <div class="card-title"><i class="fas fa-user-plus"></i> Add New Student</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input class="inp" id="newStuNameInp" placeholder="Student full name..." style="flex:1;min-width:180px;margin-bottom:0;">
+            <button class="btn green" onclick="doAddStudent()" style="flex-shrink:0;">
+              <i class="fas fa-plus"></i> Add & Generate Code
+            </button>
+          </div>
+        </div>
+        <!-- List -->
+        <div class="card">
+          <div class="card-title"><i class="fas fa-database"></i> Registered Students</div>
+          <input class="inp" id="stuSearchInp" placeholder="Search students..." oninput="renderStudentsPanel()" style="margin-bottom:12px;">
+          <div id="studentsList"></div>
+        </div>
+      </div>
+
+      <!-- ══ EXAMS PANEL (settings read by the student site) ══ -->
+      <div id="panel-cheater" class="panel"><div class="section-hdr"><div class="section-hdr-title"><i class="fas fa-user-secret"></i> Cheater</div></div><div id="cheaterList" dir="rtl"></div></div>
+<div id="panel-exams" class="panel">
+        <div class="section-hdr">
+          <div class="section-hdr-title"><i class="fas fa-file-signature"></i> الامتحانات</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);" dir="rtl">المدة والدروس وحالة الفتح بتظهر للطالب قبل ما يدخل الامتحان</div>
+        </div>
+        <div id="examsList" class="xlist" dir="rtl"></div>
+      </div>
+
+      <!-- ══ TOOLS PANEL ══ -->
+      <div id="panel-tools" class="panel">
+        <div class="card" dir="rtl" id="ownerCard">
+          <div class="card-title">صورتي الشخصية</div>
+          <div class="av-row" style="margin-bottom:12px"><span id="ownerPrev"></span><b class="vip-name">أنا</b></div>
+          <input type="file" id="ownerFile" accept="image/*" hidden>
+          <button type="button" class="btn full" id="ownerPick">اختيار صورة</button>
+          <button type="button" class="btn red full" id="ownerDel" style="margin-top:8px">حذف الصورة</button>
+        </div>
+        <div class="section-hdr">
+          <div class="section-hdr-title"><i class="fas fa-tools"></i> Teacher Tools</div>
+        </div>
+        <!-- Exam Timer -->
+        <div class="card timer-card">
+          <div class="card-title" style="justify-content:center;"><i class="fas fa-hourglass-half"></i> Exam Live Timer</div>
+          <div>
+            <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:6px;">Duration (minutes)</label>
+            <div style="display:flex;gap:8px;align-items:center;justify-content:center;">
+              <input class="inp" type="number" id="timerMinInp" value="45" min="1" max="180"
+                     style="width:90px;text-align:center;margin-bottom:0;">
+              <button class="btn" onclick="setExamTimer()"><i class="fas fa-clock"></i> Set</button>
+            </div>
+          </div>
+          <div class="timer-display" id="timerDisp">45:00</div>
+          <div class="timer-btn-row">
+            <button class="btn green" id="timerToggleBtn" onclick="toggleExamTimer()"><i class="fas fa-play"></i> Start</button>
+            <button class="btn" onclick="resetExamTimer()"><i class="fas fa-redo"></i> Reset</button>
+            <button class="btn cyan" onclick="broadcastExamTimer()"><i class="fas fa-satellite-dish"></i> Broadcast to Students</button>
+          </div>
+          <div class="divider" style="margin:16px 0;"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn amber" onclick="endExamNow()"><i class="fas fa-stop"></i> End Exam & Lock</button>
+            <button class="btn green" onclick="unlockExam()"><i class="fas fa-unlock"></i> Unlock Site</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ BROADCAST PANEL ══ -->
+      <div id="panel-broadcast" class="panel">
+        <!-- Announcement -->
+        <div class="card">
+          <div class="card-title"><i class="fas fa-bullhorn"></i> Post Announcement</div>
+          <textarea class="inp" id="annTxt" placeholder="Announcement text (visible to all students)..." rows="3"></textarea>
+          <button class="btn amber full" onclick="doPostAnn()"><i class="fas fa-bullhorn"></i> Post Announcement</button>
+          <div id="annList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="section-hdr">
+          <div class="section-hdr-title"><i class="fas fa-satellite-dish"></i> Broadcast Center</div>
+        </div>
+        <div class="card broadcast-banner">
+          <div class="card-title"><i class="fas fa-bullhorn"></i> Send Message to All Students</div>
+          <textarea class="inp" id="broadcastMsg" placeholder="Type your broadcast message..." rows="3"></textarea>
+          <button class="btn cyan full" onclick="doBroadcast()"><i class="fas fa-paper-plane"></i> Send to All Students</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fas fa-envelope-open"></i> Send Direct Message</div>
+          <select class="inp" id="dmStudentSel"></select>
+          <textarea class="inp" id="dmMsg" placeholder="Message for this student..."></textarea>
+          <button class="btn full" onclick="doDM()"><i class="fas fa-paper-plane"></i> Send Direct Message</button>
+        </div>
+      </div>
+
+      <!-- ══ Q-BANK PANEL ══ -->
+
+
+      <!-- ══ SCHEDULE PANEL ══ -->
+
+
+      <!-- ══ CHAT PANEL ══ -->
+      <div id="panel-chat" class="panel">
+        <div class="chat-shell">
+
+          <!-- Header -->
+          <div class="chat-shell-header">
+            <div class="chat-shell-left">
+              <div class="chat-shell-avatar"><i class="fas fa-chalkboard-teacher"></i></div>
+              <div>
+                <div class="chat-shell-title">CLASS CHAT</div>
+                <span class="chat-shell-sub">Live conversation &middot; All students</span>
+              </div>
+            </div>
+            <div class="chat-shell-actions">
+              <div class="chat-online-chip">
+                <div class="chat-online-dot"></div>
+                <span id="chatOnlineCount">0 online</span>
+              </div>
+              <button class="chat-clear-btn" onclick="clearChat()">
+                <i class="fas fa-trash"></i> Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div id="chatMsgsArea">
+            <div class="chat-empty" id="chatEmptyState">
+              <i class="fas fa-comments"></i>
+              <p>No messages yet</p>
+            </div>
+          </div>
+
+          <!-- Quick Replies -->
+          <div class="quick-replies" id="quickReplies">
+            <div class="qr-chip" onclick="qrSend('انتبهوا معي الآن')"><i class="fas fa-eye"></i> انتبهوا</div>
+            <div class="qr-chip" onclick="qrSend('أحسنتم! استمروا')"><i class="fas fa-star"></i> أحسنتم</div>
+            <div class="qr-chip" onclick="qrSend('الوقت ينتهي — أسرعوا!')"><i class="fas fa-clock"></i> الوقت</div>
+            <div class="qr-chip" onclick="qrSend('تذكير: لا تنسوا الواجب')"><i class="fas fa-thumbtack"></i> واجب</div>
+            <div class="qr-chip" onclick="qrSend('الصمت التام مطلوب الآن')"><i class="fas fa-bell-slash"></i> صمت</div>
+            <div class="qr-chip" onclick="qrSend('هل لديكم أسئلة؟')"><i class="fas fa-circle-question"></i> أسئلة؟</div>
+          </div>
+
+          <!-- Input -->
+          <div class="chat-input-row" style="position:relative;">
+            
+            <input id="adminChatInp" placeholder="أرسل رسالة للطلاب..."
+                   onkeydown="if(event.key==='Enter'&&!event.shiftKey)sendAdminMsg()"
+                   style="text-align:right;direction:rtl;">
+            <button class="chat-send-btn" onclick="sendAdminMsg()" title="Send">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══ CHEATS PANEL ══ -->
+      
+
+      <!-- ══ LIVE POLL PANEL ══ -->
+      
+
+      <!-- ══ SPOTLIGHT PANEL ══ -->
+
+
+      <!-- ══ VOICE MESSAGE PANEL ══ -->
+      <div id="panel-voice" class="panel">
+        <div class="section-hdr">
+          <div class="section-hdr-title"><i class="fas fa-microphone"></i> Voice System</div>
+          <span style="font-size:0.68rem;color:var(--text-muted);">Messages & Live Calls</span>
+        </div>
+
+        <!-- Sub-tabs -->
+        
+
+        <!-- Voice Messages sub-panel -->
+        <!-- end vPanelMsg -->
+
+        <!-- Voice Call sub-panel -->
+        <div id="vPanelCall">
+          <!-- My Status -->
+          <div class="card">
+            <div class="card-title"><i class="fas fa-wifi" style="color:#22c55e;"></i> My Status (Teacher)</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div id="vcAdmStatusDot" style="width:12px;height:12px;border-radius:50%;background:#6b7280;flex-shrink:0;transition:all .3s;"></div>
+              <span id="vcAdmStatusTxt" style="font-size:0.8rem;color:rgba(255,255,255,.6);font-family:'Cairo',sans-serif;">Offline</span>
+              <button onclick="vcAdmToggleOnline()" id="vcAdmOnlineBtn" style="
+                margin-right:auto;padding:6px 14px;border-radius:8px;font-size:0.72rem;
+                background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);
+                color:#4ade80;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s;
+              ">Go Online</button>
+            </div>
+          </div>
+
+          <!-- Call Student -->
+          <div class="card">
+            <div class="card-title"><i class="fas fa-phone-alt"></i> Call a Student</div>
+            <select class="inp" id="vcAdmTarget" style="margin-bottom:10px;">
+              <option value="">— Select student —</option>
+            </select>
+            <button id="vcAdmCallBtn" onclick="vcAdmStartCall()" style="
+              width:100%;padding:10px;border-radius:10px;
+              background:linear-gradient(135deg,#16a34a,#22c55e);
+              border:none;color:#fff;cursor:pointer;font-family:'Cairo',sans-serif;
+              font-size:0.85rem;font-weight:700;transition:all .2s;
+              box-shadow:0 4px 16px rgba(34,197,94,.3);
+            "><i class="fas fa-phone-alt"></i> مكالمة صوت</button>
+            <button id="vcAdmVideoBtn" onclick="vcAdmStartVideo()" style="
+              width:100%;padding:10px;border-radius:10px;margin-top:8px;
+              background:linear-gradient(135deg,#2563eb,#0a84ff);
+              border:none;color:#fff;cursor:pointer;font-family:'Cairo',sans-serif;
+              font-size:0.85rem;font-weight:700;transition:all .2s;
+              box-shadow:0 4px 16px rgba(10,132,255,.3);
+            "><i class="fas fa-video"></i> مكالمة فيديو</button>
+          </div>
+
+          <!-- Active Call Card -->
+          <div id="vcAdmActiveCard" style="display:none;" class="card">
+            <div class="card-title"><i class="fas fa-phone-volume" style="color:#22c55e;animation:vcPulseAdm 1.2s infinite;"></i> Active Call</div>
+            <div style="text-align:center;padding:10px 0;">
+              <div id="vcAdmCallName" style="font-family:'Cairo',sans-serif;font-weight:700;font-size:1rem;color:#fff;margin-bottom:4px;"></div>
+              <div id="vcAdmCallTimer" style="font-family:'Fragment Mono',monospace;font-size:1.3rem;color:#a78bfa;margin-bottom:14px;">00:00</div>
+              <div style="display:flex;gap:10px;justify-content:center;">
+                <button id="vcAdmMuteBtn" onclick="vcAdmToggleMute()" style="
+                  width:50px;height:50px;border-radius:50%;
+                  background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);
+                  color:#fff;font-size:1rem;cursor:pointer;transition:all .2s;
+                "><i class="fas fa-microphone"></i></button>
+                <button onclick="vcAdmHangup()" style="
+                  width:60px;height:60px;border-radius:50%;
+                  background:linear-gradient(135deg,#dc2626,#ef4444);
+                  border:none;color:#fff;font-size:1.2rem;cursor:pointer;
+                  box-shadow:0 4px 18px rgba(239,68,68,.4);
+                "><i class="fas fa-phone-slash"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incoming from student -->
+          <div id="vcAdmIncoming" style="display:none;" class="card" style="border-color:rgba(34,197,94,.4);">
+            <div class="card-title" style="color:#4ade80;"><i class="fas fa-phone-alt" style="animation:vcPulseAdm 1s infinite;"></i> Incoming Call</div>
+            <div id="vcAdmIncomingName" style="font-family:'Cairo',sans-serif;font-size:0.9rem;color:#fff;margin-bottom:10px;text-align:center;"></div>
+            <div style="display:flex;gap:8px;">
+              <button onclick="vcAdmAccept()" style="
+                flex:1;padding:9px;border-radius:10px;
+                background:linear-gradient(135deg,#16a34a,#22c55e);
+                border:none;color:#fff;cursor:pointer;font-family:'Cairo',sans-serif;
+                font-size:0.8rem;font-weight:700;
+              "><i class="fas fa-phone-alt"></i> Accept</button>
+              <button onclick="vcAdmReject()" style="
+                flex:1;padding:9px;border-radius:10px;
+                background:linear-gradient(135deg,#dc2626,#ef4444);
+                border:none;color:#fff;cursor:pointer;font-family:'Cairo',sans-serif;
+                font-size:0.8rem;font-weight:700;
+              "><i class="fas fa-phone-slash"></i> Reject</button>
+            </div>
+          </div>
+          <audio id="vcAdmRemoteAudio" autoplay playsinline style="display:none;"></audio>
+        </div><!-- end vPanelCall -->
+
+        <style>
+        @keyframes vcPulseAdm { 0%,100%{opacity:1;}50%{opacity:.4;} }
+        </style>
+      </div>
+
+      <!-- ══ RANDOMIZER PANEL ══ -->
+
+
+      <!-- ══ STUDENT NOTES PANEL ══ -->
+
+
+      <!-- ══ DAILY CHALLENGE PANEL ══ -->
+
+
+    </main>
+  </div>
+</div>
+
+<!-- Q-Q Modal -->
+
+
+<!-- Toast -->
+<div id="toast"><i class="fas fa-check-circle"></i><span id="toastTxt"></span></div>
+
+<script>
+// ═══════════════════════════════════════
+//  FIREBASE INIT
+// ═══════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyDD7qteBijzuhKLqZuxUt0NAGNz9t3Mf5U",
+  authDomain: "omqr-8a2ba.firebaseapp.com",
+  databaseURL: "https://omqr-8a2ba-default-rtdb.firebaseio.com",
+  projectId: "omqr-8a2ba",
+  storageBucket: "omqr-8a2ba.firebasestorage.app",
+  messagingSenderId: "59834457864",
+  appId: "1:59834457864:web:57963a63081f33f09e96bd"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ═══════════════════════════════════════
+//  APP STATE
+// ═══════════════════════════════════════
+let _db = { users: {}, messages: {}, students: {} };
+let _currentPanel = 'radar';
+let _timerSec = 0, _timerLimit = 45*60, _timerRunning = false, _timerInt = null;
+let _qqSelected = [];
+
+// ═══════════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════════
+function doLogin() {
+  const pw = document.getElementById('admPassInp').value;
+  if (pw === '334') {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appShell').classList.add('visible');
+    initApp();
+  } else {
+    const err = document.getElementById('loginErr');
+    document.getElementById('loginErrTxt').textContent = 'Invalid password — try again';
+    err.classList.add('show');
+    document.getElementById('admPassInp').value = '';
+    setTimeout(() => err.classList.remove('show'), 2500);
+  }
+}
+function doLogout() {
+  if (confirm('Log out of admin panel?')) location.reload();
+}
+
+// ═══════════════════════════════════════
+//  APP INIT — subscribe to Firebase
+// ═══════════════════════════════════════
+function initApp() {
+  // Main data listener
+  db.ref('omar_data').on('value', snap => {
+    const val = snap.val() || {};
+    _db.users    = val.users || {};
+    const prevMsgCount = Object.keys(_db.messages || {}).length;
+    _db.messages = val.messages || {};
+    const newMsgCount  = Object.keys(_db.messages).length;
+    if (newMsgCount < prevMsgCount) _chatRenderedKeys.clear();
+    updateNavStatus();
+    if (_currentPanel === 'radar')     renderRadar();
+    if (_currentPanel === 'students')  renderStudentsPanel();
+    if (_currentPanel === 'analytics') renderAnalytics();
+    if (_currentPanel === 'chat')      renderChatMonitor();
+    if (_currentPanel === 'exams')     renderExamsPanel();
+    populateAllSelects();
+  });
+  // Students
+  db.ref('omar_data/students').on('value', snap => {
+    _db.students = snap.val() || {};
+    if (_currentPanel === 'students') renderStudentsPanel();
+    if (_currentPanel === 'radar') renderRadar();
+    populateDMSelect();
+    populateAllSelects();
+  });
+  // Exam settings
+  db.ref('omar_data/exams_meta').on('value', snap => {
+    _db.examsMeta = snap.val() || {};
+    if (_currentPanel === 'exams') renderExamsPanel();
+  });
+  // Announcements
+  db.ref('omar_data/announcements').on('value', snap => {
+    _db.announcements = snap.val() || {};
+    if (_currentPanel === 'broadcast') renderAnnList();
+  });
+
+  setTimerDisplay(_timerLimit);
+  if (window.vcAdmInit) window.vcAdmInit();
+}
+
+// ═══════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════
+function switchPanel(id) {
+  _currentPanel = id;
+  // Sidebar
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const activeEl = [...document.querySelectorAll('.nav-item')].find(el => el.onclick?.toString().includes(`'${id}'`));
+  if (activeEl) activeEl.classList.add('active');
+  // Mobile tabs
+  document.querySelectorAll('.mtab').forEach(el => el.classList.remove('active'));
+  const activeMtab = [...document.querySelectorAll('.mtab')].find(el => el.onclick?.toString().includes(`'${id}'`));
+  if (activeMtab) activeMtab.classList.add('active');
+  // Panels
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+  // Render
+  const renders = { radar: renderRadar, analytics: renderAnalytics, students: renderStudentsPanel,
+    chat: () => {
+      _chatRenderedKeys.clear(); renderChatMonitor();
+      // clear badge when entering chat
+      const badge = document.getElementById('chatBadgeNav');
+      if (badge) badge.classList.remove('show');
+    }, broadcast: renderAnnList,
+    voice: renderVoicePanel, exams: renderExamsPanel };
+  if (renders[id]) renders[id]();
+}
+
+// ═══════════════════════════════════════
+//  NAV STATUS BAR
+// ═══════════════════════════════════════
+function updateNavStatus() {
+  const total   = Object.keys(_db.users).length;
+  const online  = Object.values(_db.users).filter(u => u.live && !u.kicked).length;
+  const pending = Object.values(_db.users).reduce((n,u) => n + (u.pending ? Object.keys(u.pending).length : 0), 0);
+  const el = document.getElementById('navStatusTxt');
+  if (el) el.textContent = `${online} online · ${total} students · ${pending} pending`;
+
+  // Chat badge: count messages not from admin
+  const msgCount = Object.values(_db.messages||{}).filter(m => !m.isAdmin && m.role !== 'admin').length;
+  const badge = document.getElementById('chatBadgeNav');
+  if (badge) {
+    if (msgCount > 0 && _currentPanel !== 'chat') {
+      badge.textContent = msgCount > 99 ? '99+' : msgCount;
+      badge.classList.add('show');
+    } else {
+      badge.classList.remove('show');
+    }
+  }
+}
+
+// ═══════════════════════════════════════
+//  RADAR
+// ═══════════════════════════════════════
+const PALETTES = [
+  '#a855f7','#22d3ee','#f472b6','#34d399','#fb923c','#f87171','#818cf8','#4ade80','#fbbf24','#fb7185'
+];
+function getPalette(uid) {
+  let h = 0; for (let c of uid) h = (h*31 + c.charCodeAt(0)) & 0xffffffff;
+  return PALETTES[Math.abs(h) % PALETTES.length];
+}
+function getInitials(name) {
+  if (!name) return '?';
+  const p = name.trim().split(/\s+/);
+  return p.length >= 2 ? (p[0][0]+p[1][0]).toUpperCase() : name[0].toUpperCase();
+}
+
+const STUDENT_PALETTES = [
+    { bg:'linear-gradient(135deg,#7f00ff,#e100ff)', shadow:'rgba(127,0,255,0.45)', glow:'rgba(127,0,255,0.10)', sc:'#a855f7', border:'rgba(168,85,247,0.35)' },
+    { bg:'linear-gradient(135deg,#00b4d8,#0077b6)', shadow:'rgba(0,180,216,0.45)', glow:'rgba(0,180,216,0.10)', sc:'#22d3ee', border:'rgba(34,211,238,0.35)' },
+    { bg:'linear-gradient(135deg,#f72585,#b5179e)', shadow:'rgba(247,37,133,0.45)', glow:'rgba(247,37,133,0.10)', sc:'#f472b6', border:'rgba(244,114,182,0.35)' },
+    { bg:'linear-gradient(135deg,#06d6a0,#028090)', shadow:'rgba(6,214,160,0.45)',  glow:'rgba(6,214,160,0.10)',  sc:'#34d399', border:'rgba(52,211,153,0.35)' },
+    { bg:'linear-gradient(135deg,#ff6d00,#ff9e00)', shadow:'rgba(255,109,0,0.45)',  glow:'rgba(255,109,0,0.10)',  sc:'#fb923c', border:'rgba(251,146,60,0.35)'  },
+    { bg:'linear-gradient(135deg,#e63946,#c1121f)', shadow:'rgba(230,57,70,0.45)',  glow:'rgba(230,57,70,0.10)',  sc:'#f87171', border:'rgba(248,113,113,0.35)' },
+    { bg:'linear-gradient(135deg,#4361ee,#3a0ca3)', shadow:'rgba(67,97,238,0.45)',  glow:'rgba(67,97,238,0.10)',  sc:'#818cf8', border:'rgba(129,140,248,0.35)' },
+    { bg:'linear-gradient(135deg,#2dc653,#007f5f)', shadow:'rgba(45,198,83,0.45)',  glow:'rgba(45,198,83,0.10)',  sc:'#4ade80', border:'rgba(74,222,128,0.35)'  },
+    { bg:'linear-gradient(135deg,#f4d03f,#d68910)', shadow:'rgba(244,208,63,0.45)', glow:'rgba(244,208,63,0.10)', sc:'#fbbf24', border:'rgba(251,191,36,0.35)'  },
+    { bg:'linear-gradient(135deg,#ff4d6d,#ff758f)', shadow:'rgba(255,77,109,0.45)', glow:'rgba(255,77,109,0.10)', sc:'#fb7185', border:'rgba(251,113,133,0.35)' },
+];
+function palOf(uid){let h=0;for(const c of uid)h=(h*31+c.charCodeAt(0))&0xffffffff;return STUDENT_PALETTES[Math.abs(h)%STUDENT_PALETTES.length];}
+const escA=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function stuInfo(uid){const s=_db.students[uid]||{},u=_db.users[uid]||{},p=Object.assign({},u.profile,u.teacher_profile);return{s,u,p,name:s.name||u.name||uid};}
+function waNumber(ph){let d=String(ph||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(/^01\d{9}$/.test(d))return'2'+d;if(/^1\d{9}$/.test(d))return'20'+d;return/^201\d{9}$/.test(d)?d:'';}
+function stuCard(uid){
+  const {s,u,p,name}=stuInfo(uid),wa=waNumber(p.phone),btn=(a,i,t,c='')=>`<button type="button" class="${c}" data-act="${a}" data-uid="${escA(uid)}"><i class="${i}"></i> ${t}</button>`;
+  const tile=(l,v)=>`<div><small>${l}</small><b dir="auto">${escA(v||'—')}</b></div>`;
+  return `<article class="scard"><div class="sface" style="--bg:${escA((STUDENT_PALETTES[u.card_color]||palOf(uid)).bg)}">
+    <div class="stop"><strong dir="ltr">BY HIM</strong><span class="schip"></span></div>
+    <small>STUDENT CARD</small><div class="av-row" style="margin:6px 0 12px">${avatarHTML(uid,54)}<h3 dir="auto" class="${isOwner(uid)?'vip-name':''}" style="margin:0">${escA(name)}</h3></div>
+    <div class="stiles">${tile('الصف',p.gradeLabel)}${tile('المسار',[p.trackName,p.spec].filter(Boolean).join(' · ')||p.systemName)}${tile('الموبايل',p.phone)}${tile('الكود',s.code)}${(()=>{const h=Object.values(u.history||{}).filter(x=>x&&typeof x.score==='number');return tile('الامتحانات',h.length?h.length+' · متوسط '+Math.round(h.reduce((a,b)=>a+b.score,0)/h.length)+'%':'')+tile('المواد',Array.isArray(p.subjects)&&p.subjects.length?p.subjects.length+' مادة':'')})()}</div></div>
+    <div class="sstate">${u.kicked?'<i class=\"fas fa-circle\" style=\"color:#ef4444\"></i> '+escA(u.kicked.reason||'موقوف'):u.live?'<i class="fas fa-circle" style="color:#22c55e"></i> '+escA(u.live):'<i class="fas fa-circle" style="color:#6b7280"></i> '+(u.lastSeen?'آخر ظهور '+escA(xAgo(u.lastSeen)):p.phone?'غير متصل':'لم يدخل بعد')}${u.bonus_points?' · '+escA(u.bonus_points):''}</div>
+    ${(()=>{const w=Object.values(u.history||{}).filter(x=>x&&x.wrong).sort((a,b)=>b.time-a.time).slice(0,3);return w.length?`<details dir="rtl" style="padding:6px 10px;font-size:.75rem"><summary>أخطاء آخر المحاولات</summary>${w.map(x=>`<p><b>${escA(x.title)} (${escA(x.score)}%)</b></p>${Object.values(x.wrong).map(q=>`<p dir="auto">${escA(q.n)}. ${escA(q.q)}<br>إجابته: ${escA(q.mine||'بدون إجابة')}<br>الصح: ${escA(q.right)}</p>`).join('')}`).join('')}</details>`:''})()}
+    <div class="sbtns">${wa?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wa}"><i class="fab fa-whatsapp"></i> واتساب</a>`:'<button disabled>لا يوجد رقم</button>'}
+    ${btn('edit','fas fa-pen','تعديل')}${s.code?btn('copy','fas fa-copy','نسخ الكود'):''}${btn('msg','fas fa-paper-plane','رسالة')}
+    ${u.kicked?btn('unkick','fas fa-undo','فك الإيقاف'):btn('kick','fas fa-ban','إيقاف')}${btn('del','fas fa-trash','حذف','danger')}</div></article>`;
+}
+function openEdit(uid){
+  const {s,u,p,name}=stuInfo(uid),d=document.createElement('dialog');d.className='sedit';
+  const f=(k,l,v,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${escA(v)}" dir="auto"></label>`;
+  d.innerHTML=`<form><h3>تعديل بيانات الطالب</h3>${f('name','الاسم',name)}${s.code!==undefined?f('code','كود الدخول',s.code):''}${f('phone','الموبايل',p.phone,'tel')}${f('gradeLabel','الصف',p.gradeLabel)}${f('trackName','المسار / الشعبة',p.trackName)}${f('spec','مادة التخصص',p.spec)}${f('bonus','نقاط المكافأة',u.bonus_points||0,'number')}<div class="sbtns"><button class="wa">حفظ</button><button type="button" data-x>إلغاء</button></div></form>`;
+  document.body.appendChild(d);d.addEventListener('close',()=>d.remove());d.querySelector('[data-x]').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=e=>{
+    e.preventDefault();const v=Object.fromEntries(new FormData(e.target));for(const k in v)v[k]=v[k].trim();
+    if(!v.name)return toast('اكتب الاسم');
+    if('code'in v){if(!v.code)return toast('اكتب الكود');if(Object.entries(_db.students).some(([k,x])=>k!==uid&&x.code===v.code))return toast('الكود مستخدم لطالب تاني');}
+    const up={},put=(k,val)=>up['omar_data/'+k]=val;
+    if(_db.students[uid]){put(`students/${uid}/name`,v.name);if('code'in v)put(`students/${uid}/code`,v.code);}
+    put(`users/${uid}/name`,v.name);put(`users/${uid}/bonus_points`,Math.max(0,+v.bonus||0));
+    ['phone','gradeLabel','trackName','spec'].forEach(k=>{if(v[k]!==String(p[k]||'')){put(`users/${uid}/profile/${k}`,v[k]||null);put(`users/${uid}/teacher_profile/${k}`,null);}});
+    db.ref().update(up).then(()=>{toast('اتحفظ');d.close();}).catch(err=>toast('فشل الحفظ: '+err.message));
+  };
+  d.showModal();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const uid=b.dataset.uid,{s,name}=stuInfo(uid),a=b.dataset.act;
+  if(a==='edit')openEdit(uid);else if(a==='copy')copyText(s.code);else if(a==='msg')sendDirectMsg(uid,name);else if(a==='kick')doKick(uid,name);else if(a==='unkick')doUnkick(uid);
+  else if(a==='del'){_db.students[uid]?doDeleteStudent(uid):doDeleteUser(uid);}
+});
+
+function renderRadar() {
+  const users = _db.users;
+  const uids  = Object.keys(users);
+  const total = uids.length;
+  const online  = uids.filter(id => !!users[id].live && !users[id].kicked).length;
+  const kicked  = uids.filter(id => !!users[id].kicked).length;
+  const pending = uids.reduce((n,id) => n + (users[id].pending ? Object.keys(users[id].pending).length : 0), 0);
+
+  document.getElementById('radarMeta').textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+  document.getElementById('radarStats').innerHTML = `
+    <div class="stat-box"><div class="stat-num" style="color:#22d3ee;">${total}</div><div class="stat-lbl">Total Users</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#10b981;">${online}</div><div class="stat-lbl">Online Now</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#ef4444;">${kicked}</div><div class="stat-lbl">Kicked</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#f59e0b;">${pending}</div><div class="stat-lbl">Pending</div></div>`;
+
+  if (!total) {
+    document.getElementById('radarList').innerHTML = '<div class="empty-state"><i class="fas fa-users"></i>No students online yet</div>';
+    return;
+  }
+  document.getElementById('radarList').innerHTML = '<div class="scards">' + uids.map(stuCard).join('') + '</div>';
+}
+
+// ═══════════════════════════════════════
+//  ANALYTICS
+// ═══════════════════════════════════════
+function renderAnalytics() {
+  const users = _db.users;
+  const uids = Object.keys(users);
+  const total = uids.length;
+  const online = uids.filter(id => !!users[id].live && !users[id].kicked).length;
+  const kicked = uids.filter(id => !!users[id].kicked).length;
+  const allHistory = uids.flatMap(id => Object.values(users[id].history||{}));
+  const avgScore = allHistory.length ? (allHistory.reduce((a,b)=>a+b.score,0)/allHistory.length).toFixed(1) : '—';
+  const totalExams = allHistory.length;
+
+  document.getElementById('analyticsCards').innerHTML = `
+    <div class="analytics-card"><div class="ac-label">Total Students</div><div class="ac-num" style="color:#22d3ee;">${total}</div><div class="ac-sub">registered in system</div></div>
+    <div class="analytics-card"><div class="ac-label">Online Now</div><div class="ac-num" style="color:#10b981;">${online}</div><div class="ac-sub">active sessions</div></div>
+    <div class="analytics-card"><div class="ac-label">Avg Score</div><div class="ac-num" style="color:#a78bfa;">${avgScore}%</div><div class="ac-sub">across all exams</div></div>
+    <div class="analytics-card"><div class="ac-label">Total Exams</div><div class="ac-num" style="color:#fbbf24;">${totalExams}</div><div class="ac-sub">submissions</div></div>
+    <div class="analytics-card"><div class="ac-label">Kicked</div><div class="ac-num" style="color:#f87171;">${kicked}</div><div class="ac-sub">removed users</div></div>`;
+
+  // Top students
+  const ranked = uids.map(id => {
+    const hist = Object.values(users[id].history||{});
+    const avg  = hist.length ? (hist.reduce((a,b)=>a+b.score,0)/hist.length) : 0;
+    return { id, name: users[id].name||id, avg: avg.toFixed(1), count: hist.length };
+  }).filter(s=>s.count>0).sort((a,b)=>b.avg-a.avg).slice(0,6);
+
+  document.getElementById('analyticsTopList').innerHTML = ranked.length
+    ? ranked.map((s,i) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <div style="font-family:var(--mono);font-size:.65rem;color:rgba(255,255,255,.25);width:20px;">#${i+1}</div>
+        <div style="flex:1;font-size:.85rem;">${s.name}</div>
+        <div style="font-family:var(--mono);font-size:.72rem;color:#34d399;">${s.avg}%</div>
+        <div style="font-size:.62rem;color:var(--text-muted);">${s.count} exams</div>
+      </div>`).join('')
+    : '<div class="empty-state" style="padding:16px;"><i class="fas fa-trophy"></i>No exam data yet</div>';
+
+  }
+
+// ═══════════════════════════════════════
+//  STUDENT DATABASE
+// ═══════════════════════════════════════
+function renderStudentsPanel() {
+  const stus = _db.students;
+  const query = (document.getElementById('stuSearchInp')?.value||'').toLowerCase();
+  const keys = Object.keys(stus).filter(uid =>
+    !query || (stus[uid].name||uid).toLowerCase().includes(query)
+  );
+  const cont = document.getElementById('studentsList');
+  if (!keys.length) {
+    cont.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i>No students found</div>';
+    return;
+  }
+  cont.innerHTML = '<div class="scards">' + keys.map(stuCard).join('') + '</div>';
+}
+
+function doAddStudent() {
+  const nameEl = document.getElementById('newStuNameInp');
+  const name = nameEl.value.trim();
+  if (!name) { nameEl.style.borderColor='#f87171'; setTimeout(()=>nameEl.style.borderColor='',1000); return; }
+  const uid = name.replace(/[.#$/[\] ]/g,'_');
+  const code = generateCode();
+  db.ref(`omar_data/students/${uid}`).set({ name, code }, err => {
+    if (!err) { nameEl.value = ''; toast('Student added! Code: ' + code); sendTele(`New student!\nName: ${name}\nCode: ${code}`); }
+  });
+}
+
+function doDeleteStudent(uid) {
+  if (!confirm('Delete this student?')) return;
+  db.ref(`omar_data/students/${uid}`).remove();
+  db.ref(`omar_data/users/${uid}`).remove();
+  toast('Student deleted');
+}
+
+// ═══════════════════════════════════════
+//  USER ACTIONS
+// ═══════════════════════════════════════
+function doKick(uid, name) {
+  const reason = prompt(`Kick reason for "${name}":`, 'You have been removed by the teacher.');
+  if (!reason) return;
+  db.ref(`omar_data/users/${uid}/kicked`).set({ reason, time: Date.now() });
+  db.ref(`omar_data/users/${uid}/live`).set('Kicked: ' + reason);
+  sendTele(`Kicked: ${name}\nReason: ${reason}`);
+  toast('Kicked: ' + name);
+}
+
+function doUnkick(uid) {
+  db.ref(`omar_data/users/${uid}/kicked`).remove();
+  toast('Unkicked');
+}
+
+function doDeleteUser(uid) {
+  if (!confirm('Delete this user session?')) return;
+  db.ref(`omar_data/users/${uid}`).remove();
+  toast('User removed');
+}
+
+function sendDirectMsg(uid, name) {
+  const msg = prompt(`Message to "${name}":`, 'Attention! You are being monitored.');
+  if (!msg) return;
+  db.ref(`omar_data/adm_msg/${uid}`).set({ text: msg, time: Date.now() });
+  toast('Message sent to ' + name);
+  sendTele(`Message to ${name}: "${msg}"`);
+}
+
+// ═══════════════════════════════════════
+//  EXAM TIMER
+// ═══════════════════════════════════════
+function setTimerDisplay(sec) {
+  const m = String(Math.floor(sec/60)).padStart(2,'0');
+  const s = String(sec%60).padStart(2,'0');
+  const el = document.getElementById('timerDisp');
+  if (el) { el.textContent = `${m}:${s}`; el.classList.toggle('danger', sec <= 120 && sec > 0); }
+}
+
+function setExamTimer() {
+  const mins = parseInt(document.getElementById('timerMinInp')?.value)||45;
+  _timerLimit = mins * 60; _timerSec = 0; _timerRunning = false;
+  clearInterval(_timerInt);
+  setTimerDisplay(_timerLimit);
+  const btn = document.getElementById('timerToggleBtn');
+  if (btn) btn.innerHTML = '<i class="fas fa-play"></i> Start';
+  toast('Timer set to ' + mins + ' minutes');
+}
+
+function toggleExamTimer() {
+  const btn = document.getElementById('timerToggleBtn');
+  if (_timerRunning) {
+    clearInterval(_timerInt); _timerRunning = false;
+    if (btn) btn.innerHTML = '<i class="fas fa-play"></i> Start';
+  } else {
+    _timerRunning = true;
+    if (btn) btn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+    _timerInt = setInterval(() => {
+      _timerSec++;
+      const remaining = Math.max(0, _timerLimit - _timerSec);
+      setTimerDisplay(remaining);
+      if (remaining <= 0) {
+        clearInterval(_timerInt); _timerRunning = false;
+        if (btn) btn.innerHTML = '<i class="fas fa-play"></i> Start';
+        db.ref('omar_data/exam_timer').update({ type:'end', locked:true, ts:Date.now() });
+        toast('Timer ended — site locked');
+      }
+    }, 1000);
+  }
+}
+
+function resetExamTimer() {
+  clearInterval(_timerInt); _timerRunning = false; _timerSec = 0;
+  setTimerDisplay(_timerLimit);
+  const btn = document.getElementById('timerToggleBtn');
+  if (btn) btn.innerHTML = '<i class="fas fa-play"></i> Start';
+}
+
+function broadcastExamTimer() {
+  const remaining = Math.max(0, _timerLimit - _timerSec);
+  if (remaining <= 0) { toast('Set a valid timer first'); return; }
+  const endTime = Date.now() + remaining * 1000;
+  db.ref('omar_data/exam_timer').set({
+    type:'exam_start', endTime, totalSeconds:_timerLimit,
+    broadcastBy:'teacher', locked:false, ts:Date.now()
+  });
+  const uids = Object.keys(_db.users);
+  uids.forEach(uid => db.ref(`omar_data/adm_msg/${uid}`).set({
+    text:`الامتحان بدأ! معاك ${Math.round(remaining/60)} دقيقة، بالتوفيق`, time:Date.now()
+  }));
+  sendTele(`Exam broadcast!\nTime: ${Math.round(remaining/60)} min\nStudents: ${uids.length}`);
+  toast('Exam timer broadcast to ' + uids.length + ' students!');
+}
+
+function endExamNow() {
+  if (!confirm('End exam and lock the site for all students?')) return;
+  db.ref('omar_data/exam_timer').update({ type:'end', locked:true, ts:Date.now() });
+  toast('Exam ended — site locked');
+  sendTele('Exam ended by teacher');
+}
+
+function unlockExam() {
+  db.ref('omar_data/exam_timer').update({ locked:false, type:'unlocked', ts:Date.now() });
+  Object.keys(_db.users).forEach(uid => db.ref(`omar_data/adm_msg/${uid}`).set({
+    text:'المعلم فتح المنصة، تقدر تكمل', time:Date.now()
+  }));
+  toast('Site unlocked for all students');
+}
+
+// ═══════════════════════════════════════
+//  BROADCAST
+// ═══════════════════════════════════════
+function populateDMSelect() {
+  const sel = document.getElementById('dmStudentSel');
+  if (!sel) return;
+  const stus = _db.students;
+  sel.innerHTML = Object.keys(stus).map(uid =>
+    `<option value="${uid}">${stus[uid].name}</option>`
+  ).join('');
+}
+
+function doBroadcast() {
+  const msg = document.getElementById('broadcastMsg')?.value.trim();
+  if (!msg) return;
+  Object.keys(_db.users).forEach(uid =>
+    db.ref(`omar_data/adm_msg/${uid}`).set({ text:msg, time:Date.now() })
+  );
+  document.getElementById('broadcastMsg').value = '';
+  toast(`Broadcast sent to ${Object.keys(_db.users).length} students`);
+  sendTele(`Broadcast: ${msg}`);
+}
+
+function doDM() {
+  const uid = document.getElementById('dmStudentSel')?.value;
+  const msg = document.getElementById('dmMsg')?.value.trim();
+  if (!uid || !msg) return;
+  db.ref(`omar_data/adm_msg/${uid}`).set({ text:msg, time:Date.now() });
+  document.getElementById('dmMsg').value = '';
+  const name = _db.students[uid]?.name || uid;
+  toast(`Message sent to ${name}`);
+}
+
+// ═══════════════════════════════════════
+//  Q-BANK
+// ═══════════════════════════════════════
+
+
+
+
+
+
+// ═══════════════════════════════════════
+//  SCHEDULE
+// ═══════════════════════════════════════
+function renderAnnList() {
+  const data = _db.announcements || {};
+  const el = document.getElementById('annList');
+  if (!el) return;
+  const keys = Object.keys(data).sort().reverse();
+  if (!keys.length) { el.innerHTML = '<div style="font-size:.75rem;color:var(--text-muted);text-align:center;padding:10px;">No announcements yet</div>'; return; }
+  el.innerHTML = keys.map(k => {
+    const a = data[k];
+    return `<div class="ann-card">
+      <button class="ann-del" onclick="db.ref('omar_data/announcements/${k}').remove()"><i class="fas fa-trash"></i></button>
+      <div class="ann-text">${a.text}</div>
+      <div class="ann-meta">${new Date(a.time).toLocaleString()}</div>
+    </div>`;
+  }).join('');
+}
+
+function doPostAnn() {
+  const txt = document.getElementById('annTxt')?.value.trim();
+  if (!txt) return;
+  db.ref('omar_data/announcements').push({ text:txt, time:Date.now(), by:'Admin' });
+  Object.keys(_db.users).forEach(uid =>
+    db.ref(`omar_data/adm_msg/${uid}`).set({ text:'إعلان جديد: '+txt, time:Date.now() })
+  );
+  document.getElementById('annTxt').value = '';
+  toast('Announcement posted');
+  sendTele(`Announcement:\n${txt}`);
+}
+
+
+
+// ═══════════════════════════════════════
+//  CHAT — Live bidirectional teacher chat
+// ═══════════════════════════════════════
+let _chatRenderedKeys = new Set();
+
+function renderChatMonitor() {
+  const msgs = _db.messages || {};
+  const area = document.getElementById('chatMsgsArea');
+  const emptyState = document.getElementById('chatEmptyState');
+  if (!area) return;
+
+  const keys = Object.keys(msgs).sort();
+
+  // Online count
+  const onlineEl = document.getElementById('chatOnlineCount');
+  if (onlineEl) {
+    const n = Object.values(_db.users||{}).filter(u=>u.live&&!u.kicked).length;
+    onlineEl.textContent = n + ' online';
+  }
+
+  if (!keys.length) {
+    area.innerHTML = '';
+    if (emptyState) { emptyState.style.display='flex'; area.appendChild(emptyState); }
+    return;
+  }
+  if (emptyState) emptyState.style.display = 'none';
+
+  const newKeys = keys.filter(k => !_chatRenderedKeys.has(k));
+  if (!newKeys.length) return;
+
+  if (_chatRenderedKeys.size === 0) area.innerHTML = '';
+
+  newKeys.forEach(k => {
+    const m = msgs[k];
+    const isAdmin = (m.role==='admin' || m.name==='المعلم' || m.name==='Admin' || !!m.isAdmin);
+    const div = document.createElement('div');
+    const t = new Date(m.time).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+
+    if (isAdmin) {
+      // ── TEACHER BUBBLE — full-width royal gold ──
+      div.className = 'm-line m-admin-sent';
+      div.dataset.key = k;
+      div.innerHTML = `
+        <button class="m-del-btn" onclick="deleteChatMsg('${k}')" title="Delete">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="m-admin-badge">
+          <div class="m-admin-name-tag">
+            ${avatarHTML('teacher', 30)}
+            <span class="m-admin-label vip-name">المعلم</span>
+          </div>
+          <span class="m-teacher-pill">TEACHER</span>
+        </div>
+        ${safeImg(m) || `<div class="m-text">${escapeHtml(m.text)}</div>`}
+        <span class="m-time">${t}</span>`;
+    } else {
+      // ── STUDENT BUBBLE — left side, subtle ──
+      div.className = 'm-line m-student' + (m.uid === 'OMAR' ? ' vip-msg' : '');
+      div.dataset.key = k;
+      div.innerHTML = `
+        <button class="m-del-btn" onclick="deleteChatMsg('${k}')" title="Delete">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="av-row">${avatarHTML(m.uid || uidByName(m.name), 28)}<span class="m-sender ${isOwner(m.uid || uidByName(m.name)) ? 'vip-name' : ''}">${escapeHtml(m.name||'?')}</span></div>
+        ${safeImg(m) || `<div class="m-text">${escapeHtml(m.text)}</div>`}
+        <span class="m-time">${t}</span>`;
+    }
+    area.appendChild(div);
+    _chatRenderedKeys.add(k);
+  });
+
+  area.scrollTop = area.scrollHeight;
+}
+
+function sendAdminMsg() {
+  const inp = document.getElementById('adminChatInp');
+  const text = inp ? inp.value.trim() : '';
+  if (!text) return;
+
+  // Close emoji picker if open
+  document.getElementById('emojiPicker')?.classList.remove('open');
+
+  db.ref('omar_data/messages').push({
+    name: 'المعلم', text, time: Date.now(), role: 'admin', isAdmin: true
+  });
+
+  // Also push private adm_msg so students get a notification popup
+  Object.keys(_db.users||{}).forEach(uid => {
+    db.ref(`omar_data/adm_msg/${uid}`).set({ text: 'رسالة من المعلم: ' + text, time: Date.now() });
+  });
+
+  inp.value = '';
+  inp.focus();
+}
+
+function deleteChatMsg(key) {
+  db.ref(`omar_data/messages/${key}`).remove();
+  _chatRenderedKeys.delete(key);
+  document.querySelector(`[data-key="${key}"]`)?.remove();
+}
+
+function clearChat() {
+  if (!confirm('Clear all chat messages?')) return;
+  _chatRenderedKeys.clear();
+  db.ref('omar_data/messages').remove();
+  toast('Chat cleared');
+}
+
+// ── Quick replies ──
+function qrSend(text) {
+  document.getElementById('adminChatInp').value = text;
+  sendAdminMsg();
+}
+
+// ── Emoji picker ──
+function toggleEmojiPicker() {
+  document.getElementById('emojiPicker')?.classList.toggle('open');
+}
+function insertEmoji(e) {
+  const inp = document.getElementById('adminChatInp');
+  if (inp) { inp.value += e; inp.focus(); }
+  document.getElementById('emojiPicker')?.classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.emoji-btn') && !e.target.closest('#emojiPicker'))
+    document.getElementById('emojiPicker')?.classList.remove('open');
+});
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════
+//  CHEAT LOG
+// ═══════════════════════════════════════
+
+// ═══════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════
+function generateCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => toast('Copied: ' + text)).catch(() => prompt('Code:', text));
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  const txt = document.getElementById('toastTxt');
+  if (!el||!txt) return;
+  txt.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function sendTele(msg) {
+  const token = '8774095768:AAFRjiV_DM4Fy1vVWL5Qm6ShZEHRA3u2TIQ';
+  const chatid = '8346542126';
+  fetch(`https://api.telegram.org/bot${token}/sendMessage?chat_id=${chatid}&text=${encodeURIComponent(msg)}`).catch(()=>{});
+}
+
+// ─────────────────────────────────────
+// Allow Enter key on login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') doLogin();
+});
+// ═══════════════════════════════════════
+let _selectedNoteTag = 'general';
+let _currentSpinResult = '';
+
+
+
+
+
+// ═══════════════════════════════════════
+//  SPOTLIGHT & LEADERBOARD
+// ═══════════════════════════════════════
+
+
+
+
+
+// ═══════════════════════════════════════
+//  SOUNDBOARD (Web Audio API)
+// ═══════════════════════════════════════
+// ═══════════════════════════════════════
+//  VOICE MESSAGE SYSTEM
+// ═══════════════════════════════════════
+
+function renderVoicePanel() {}
+
+
+function timeAgo(ts) {
+  const s = Math.floor((Date.now()-ts)/1000);
+  if (s<60) return s+'s ago';
+  if (s<3600) return Math.floor(s/60)+'m ago';
+  return Math.floor(s/3600)+'h ago';
+}
+
+
+
+
+
+
+
+
+
+
+
+// ═══════════════════════════════════════
+//  RANDOMIZER
+// ═══════════════════════════════════════
+let _spinning = false;
+
+
+
+
+
+
+// ═══════════════════════════════════════
+//  STUDENT NOTES
+// ═══════════════════════════════════════
+
+
+
+
+
+function populateAllSelects() {}
+
+// ═══════════════════════════════════════
+//  EXAMS — omar_data/exams_meta/<id> = { minutes, lessons:[...], open }
+//  IDs/titles must match LEVELS_DB in the student site.
+// ═══════════════════════════════════════
+const T_EXAMS=[
+  {id:'lvl1',title:'مرحلة البدايات',q:10,th:['#22c99a','#0b7d63'],les:['The Old Man and the Sea','Present Simple','many / much','Comparatives & Superlatives','First Conditional','Synonyms & Antonyms','الترجمة']},
+  {id:'lvl2',title:'مرحلة الصعود',q:10,th:['#2fc6ff','#2d5bff'],les:['The Old Man and the Sea — الرموز','Future Perfect','Inversion (Hardly)','I wish','Passive Voice','Vocabulary','الترجمة']},
+  {id:'lvl3',title:'محراب الحكمة',q:10,th:['#ff5fa2','#8a5cff'],les:['The Old Man and the Sea — الرمزية','Subjunctive','Inversion (Not only)','Would rather','Third Conditional','Advanced Vocabulary','الترجمة']},
+  {id:'lvl9',title:'HARD!!',q:2,th:['#ffc24d','#ff5a3c'],les:['تحدي خاص']}
+];
+_db.examsMeta={};
+function xAgo(t){const m=Math.floor((Date.now()-t)/6e4);return m<1?'دلوقتي':m<60?'من '+m+' دقيقة':m<1440?'من '+Math.floor(m/60)+' ساعة':'من '+Math.floor(m/1440)+' يوم';}
+const xDefMin=e=>Math.max(5,Math.round(e.q*1.5));
+const xMeta=e=>{const m=_db.examsMeta[e.id]||{};const les=Array.isArray(m.lessons)?m.lessons:String(m.lessons||'').split(/\n+/).filter(Boolean);return{min:+m.minutes||xDefMin(e),les:les.length?les:e.les,open:m.open!==false,custom:!!_db.examsMeta[e.id]};};
+const xFmt=s=>s?String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):'—';
+function renderExamsPanel(){
+  const box=document.getElementById('examsList');if(!box)return;
+  if(!box.dataset.built){box.dataset.built=1;box.innerHTML=T_EXAMS.map(e=>`<div class="card xcard" data-xid="${e.id}" style="--g1:${e.th[0]};--g2:${e.th[1]}">
+    <div class="xhead"><div><b>${escA(e.title)}</b><small>${e.q} سؤال · ${e.id}</small></div><label class="xsw"><input type="checkbox" data-f="open"> مفتوح للطلاب</label></div>
+    <div class="xform"><div class="xrow"><label>المدة بالدقايق<input class="inp" type="number" min="1" max="300" data-f="minutes" placeholder="${xDefMin(e)}"></label>
+      <button type="button" class="btn green xsave" data-xsave="${e.id}"><i class="fas fa-save"></i> حفظ</button></div>
+      <label>الدروس اللي عليها الامتحان (كل درس في سطر)<textarea class="inp" data-f="lessons" placeholder="${escA(e.les.join('\n'))}"></textarea></label></div>
+    <div class="xsum"></div><div class="xres"></div></div>`).join('');}
+  T_EXAMS.forEach(e=>{
+    const c=box.querySelector(`[data-xid="${e.id}"]`),m=xMeta(e),raw=_db.examsMeta[e.id]||{};
+    if(!c.classList.contains('xdirty')&&!c.contains(document.activeElement)){
+      c.querySelector('[data-f=open]').checked=m.open;c.querySelector('[data-f=minutes]').value=raw.minutes||'';
+      c.querySelector('[data-f=lessons]').value=Array.isArray(raw.lessons)?raw.lessons.join('\n'):(raw.lessons||'');}
+    const rows=Object.keys(_db.users||{}).map(uid=>{const u=_db.users[uid]||{},sc=(u.approved||{})[e.id];if(sc===undefined||sc===null)return null;
+      const h=Object.values(u.history||{}).filter(x=>x&&x.exId===e.id).sort((a,b)=>b.time-a.time)[0]||{};
+      return{uid,name:stuInfo(uid).name,sc:+sc,h};}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+    const avg=rows.length?Math.round(rows.reduce((a,b)=>a+b.sc,0)/rows.length):0;
+    c.querySelector('.xsum').innerHTML=`<span>${m.open?'🟢 مفتوح':'🔒 مقفول'}</span><span>⏱ ${m.min} دقيقة</span><span>📚 ${m.les.length} درس</span><span>👥 ${rows.length} حلّوا</span>${rows.length?`<span>📊 متوسط ${avg}%</span>`:''}`;
+    c.querySelector('.xres').innerHTML=rows.length?rows.map(r=>`<div class="xr"><div><b dir="auto">${escA(r.name)}</b><small>${r.h.total?`${r.h.ok}/${r.h.total} صح · `:''}${r.h.dur?xFmt(r.h.dur)+' · ':''}${r.h.time?xAgo(r.h.time):''}${r.h.timeout?' · خلص الوقت':''}</small></div><span class="xp ${r.sc>=70?'g':r.sc>=50?'a':'r'}">${r.sc}%</span><button type="button" data-xreopen="${e.id}" data-uid="${escA(r.uid)}" title="يمسح الدرجة عشان الطالب يقدر يحل تاني (السجل بيفضل)"><i class="fas fa-redo"></i> إعادة</button></div>`).join(''):'<div class="xempty">لسه مفيش طالب حل الامتحان ده</div>';
+  });
+}
+document.addEventListener('input',e=>{const c=e.target.closest('.xcard');if(c)c.classList.add('xdirty');});
+document.addEventListener('change',e=>{const c=e.target.closest('.xcard');if(c&&e.target.matches('[data-f=open]'))c.classList.add('xdirty');});
+document.addEventListener('click',e=>{
+  const sv=e.target.closest('[data-xsave]');
+  if(sv){const id=sv.dataset.xsave,c=sv.closest('.xcard'),min=parseInt(c.querySelector('[data-f=minutes]').value,10),les=c.querySelector('[data-f=lessons]').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const v={open:c.querySelector('[data-f=open]').checked,updatedAt:Date.now()};if(min>0)v.minutes=Math.min(300,min);if(les.length)v.lessons=les;
+    db.ref('omar_data/exams_meta/'+id).set(v).then(()=>{c.classList.remove('xdirty');toast('اتحفظ — الطلاب هيشوفوا التعديل على طول');renderExamsPanel();}).catch(err=>toast('فشل الحفظ: '+err.message));return;}
+  const ro=e.target.closest('[data-xreopen]');
+  if(ro){const id=ro.dataset.xreopen,uid=ro.dataset.uid;if(!confirm('تمسح درجة الطالب في الامتحان ده عشان يقدر يحله تاني؟'))return;
+    const up={};up[`omar_data/users/${uid}/approved/${id}`]=null;up[`omar_data/users/${uid}/pending/${id}`]=null;
+    db.ref().update(up).then(()=>toast('الطالب يقدر يحل الامتحان تاني')).catch(err=>toast('فشل: '+err.message));}
+});
+
+// ── Sub-tab switcher for Voice panel ──
+</script>
+
+
+<style id="calm-ui">
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;text-shadow:none!important}
+.fa-spin{animation:fa-spin 1s linear infinite!important}
+body{background:#0f1117!important}body::before,body::after{display:none!important}
+.card,.stat-box{background:#181b23!important;border:1px solid #2a2f3b!important;box-shadow:none!important;border-radius:14px!important}
+.sidebar,.mobile-tabs,.topnav-brand~*,nav{box-shadow:none!important}
+.sidebar{background:#13151c!important}.nav-item,.mtab{border-radius:10px!important;box-shadow:none!important;min-height:40px}
+.nav-item.active,.mtab.active{background:#2b3242!important;color:#fff!important;border-color:transparent!important}
+.btn,.inp{box-shadow:none!important;border-radius:10px!important}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;margin-top:8px}
+.scard{background:#181b23;border:1px solid #2a2f3b;border-radius:22px;padding:8px;min-width:0}
+.sface{direction:rtl;color:#fff;border-radius:18px;padding:16px;font-family:Cairo,sans-serif;background:linear-gradient(160deg,rgba(0,0,0,.08),rgba(0,0,0,.5)),var(--bg)}
+.stop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.schip{width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#f6e3a1,#c9a24b)}
+.sface>small{font-size:.55rem;letter-spacing:3px;opacity:.7}.sface h3{font-size:1.2rem;margin:2px 0 12px;overflow-wrap:anywhere}
+.stiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stiles>div{min-width:0;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 10px}
+.stiles small{display:block;font-size:.62rem;opacity:.7}.stiles b{display:block;font-size:.8rem;overflow-wrap:anywhere}
+.sstate{padding:8px 6px;font-size:.72rem;color:#a7afc0;direction:rtl;overflow-wrap:anywhere}
+.sbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;direction:rtl}
+.sbtns>*{min-height:40px;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;border:1px solid #343a49;background:#222733;color:#e5e7eb;font:600 .75rem Cairo,sans-serif;text-decoration:none;cursor:pointer}
+.sbtns>.wa{background:#15803d;border-color:#15803d;color:#fff}.sbtns>.danger{color:#fca5a5}.sbtns>:disabled{opacity:.45;cursor:default}
+.sedit{margin:auto;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#181b23;color:#fff;border:1px solid #343a49;border-radius:18px;padding:18px;direction:rtl;font-family:Cairo,sans-serif}
+.sedit::backdrop{background:rgba(0,0,0,.7)}.sedit label{display:block;font-size:.75rem;margin-top:10px}
+.sedit input{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #343a49;background:#0f1117;color:#fff;font:inherit}
+.sedit .sbtns{grid-template-columns:2fr 1fr;margin-top:16px}
+/* المكالمة: شريط صغير هادي ظاهر من أي صفحة */
+#callDock{position:fixed;bottom:16px;left:16px;width:min(320px,calc(100vw - 32px));z-index:9999}
+#callDock>.card{margin:0 0 8px!important;padding:14px!important;border-color:#3b4254!important}
+</style>
+<script>
+(function(){var d=document.createElement('div');d.id='callDock';document.body.appendChild(d);['vcAdmIncoming','vcAdmActiveCard'].forEach(function(i){var e=document.getElementById(i);if(e)d.appendChild(e);});})();
+</script>
+<style id="exams-css">
+.xlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:14px}
+.xcard{padding:0!important;overflow:hidden;font-family:Cairo,sans-serif}
+.xhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px;color:#fff;background:linear-gradient(140deg,var(--g1),var(--g2))}
+.xhead b{display:block;font-size:1.1rem}.xhead small{opacity:.85;font-size:.72rem}
+.xsw{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;background:#0003;padding:7px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.xsw input{width:18px;height:18px;accent-color:#fff}
+.xform{padding:14px 16px;display:grid;gap:10px}
+.xform label{font-size:.74rem;color:#a7afc0;display:grid;gap:5px}
+.xform .inp{margin:0!important;font-family:inherit}
+.xform textarea.inp{resize:vertical;min-height:96px;line-height:1.7}
+.xrow{display:flex;gap:8px;align-items:end}.xrow label{flex:1}
+.xsum{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px}
+.xsum span{font-size:.72rem;padding:5px 10px;border-radius:99px;background:#222733;border:1px solid #343a49;color:#d1d5db}
+.xres{border-top:1px solid #2a2f3b;max-height:300px;overflow-y:auto}
+.xr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #22262f;font-size:.8rem}
+.xr small{display:block;color:#8b93a7;font-size:.68rem}
+.xp{font-weight:800;padding:4px 10px;border-radius:99px;font-size:.75rem}.xp.g{background:#10b98126;color:#34d399}.xp.a{background:#f59e0b26;color:#fbbf24}.xp.r{background:#ef444426;color:#f87171}
+.xr button{font:600 .7rem Cairo,sans-serif;padding:6px 10px;border-radius:9px;border:1px solid #343a49;background:#222733;color:#e5e7eb;cursor:pointer}
+.xempty{padding:14px 16px;color:#6b7280;font-size:.78rem}
+.xdirty .xsave{box-shadow:0 0 0 2px #fbbf24!important}
+</style>
+<style id="vip-css">
+.av.photo{padding:0;overflow:hidden;border-color:#ffd54a;box-shadow:0 0 12px #ffc400aa}.av.photo img{width:100%;height:100%;object-fit:cover;display:block}
+html body .vip-name,html body #cx.vip .nm{color:#ffe27a!important;-webkit-text-fill-color:#ffe27a!important;background:none!important;text-shadow:0 0 6px #ffc400,0 0 14px #ff9d00,0 0 26px #ff7a00!important;animation:vipGlow 2.2s ease-in-out infinite!important}
+@keyframes vipGlow{50%{filter:brightness(1.3)}}
+@media (prefers-reduced-motion:reduce){html body .vip-name,html body #cx.vip .nm{animation:none!important}}
+</style>
+<style id="cx-css">
+.av{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:var(--s,44px);height:var(--s,44px);border-radius:50%;background:linear-gradient(145deg,var(--a),var(--b));color:#fff;border:2px solid rgba(255,255,255,.55);vertical-align:middle}
+.av i{font-size:calc(var(--s,44px)*.46)!important;margin:0!important;color:#fff!important}
+.av-row{display:flex;align-items:center;gap:10px;direction:rtl;min-width:0}
+.cimg{display:block;max-width:min(220px,100%);max-height:260px;border-radius:12px;margin:4px 0;cursor:zoom-in}
+.cimg-view{position:fixed;inset:0;z-index:300000;background:#000e;display:flex;align-items:center;justify-content:center}.cimg-view img{max-width:96vw;max-height:92vh}
+.cimg-btn{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1px solid #ffffff2b;background:#ffffff14;color:#fff;cursor:pointer}
+#vcOverlay,#vcIncomingPopup,#callDock,#vcAdmIncoming,#vcAdmActiveCard{visibility:hidden!important;pointer-events:none!important}
+#cx{position:fixed;z-index:200000;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-160%);width:126px;height:37px;border-radius:22px;background:#000;color:#fff;overflow:hidden;direction:rtl;font-family:Cairo,system-ui,sans-serif;opacity:0;visibility:hidden;box-shadow:0 12px 40px #0009;
+ transition:width .6s cubic-bezier(.32,1.35,.5,1),height .6s cubic-bezier(.32,1.35,.5,1),border-radius .45s,transform .55s cubic-bezier(.32,1.3,.5,1),top .4s,opacity .25s,visibility .6s}
+#cx[data-m]{opacity:1;visibility:visible;transform:translate(-50%,0);transition-property:width,height,border-radius,transform,top,opacity}
+#cx[data-m=in]{width:min(410px,calc(100vw - 20px));height:92px;border-radius:46px}
+#cx[data-m=mini]{width:min(250px,calc(100vw - 20px));height:44px;cursor:pointer}
+#cx[data-m=full]{top:0;width:100%;height:100%;border-radius:0;background:radial-gradient(circle at 50% 22%,color-mix(in srgb,var(--a,#334155) 65%,#000),#05060a 72%)}
+#cx>div{position:absolute;inset:0;display:none;opacity:0;transition:opacity .3s .15s,filter .35s .12s;filter:blur(8px)}
+#cx[data-m=in]>.in,#cx[data-m=mini]>.mini,#cx[data-m=full]>.full{display:flex;opacity:1;filter:none;transition-behavior:allow-discrete}
+@starting-style{#cx[data-m]>div{opacity:0;filter:blur(8px)}}
+#cx button{border:0;border-radius:50%;color:#fff;background:#ffffff24;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto;transition:transform .2s,background .2s}
+#cx button:active{transform:scale(.9)}#cx button.on{background:#fff;color:#000}#cx button.red{background:#ff3b30}#cx button.green{background:#30d158}
+#cx .in{align-items:center;gap:10px;padding:0 16px}#cx .in button{width:52px;height:52px;font-size:1.15rem}
+#cx .who{flex:1;min-width:0;display:flex;flex-direction:column}#cx .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cx .who small{font-size:.72rem;color:#aaa}
+#cx .hang i{transform:rotate(135deg)}
+#cx .mini{align-items:center;justify-content:space-between;padding:0 18px;color:#30d158;font-weight:700;direction:ltr}
+#cx .full{flex-direction:column;align-items:center;justify-content:space-between;padding:calc(56px + env(safe-area-inset-top,0px)) 20px calc(34px + env(safe-area-inset-bottom,0px));overflow-y:auto;gap:18px;text-align:center}
+#cx .top .nm{font-size:clamp(1.5rem,6vw,2.4rem);font-weight:700;overflow-wrap:anywhere}#cx .top .st{color:#ffffffb0;font-variant-numeric:tabular-nums}
+#cx .big{position:relative;border-radius:50%}#cx .big .av{--s:clamp(96px,24vmin,180px)}
+#cx .big::before,#cx .big::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #ffffff55;animation:cxring 2.4s ease-out infinite!important}#cx .big::after{animation-delay:1.2s!important}
+@keyframes cxring{from{transform:scale(1);opacity:.8}to{transform:scale(1.55);opacity:0}}
+#cx .pad{display:flex;gap:clamp(18px,7vw,42px);direction:ltr}#cx .pad label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.72rem}#cx .pad button{width:68px;height:68px;font-size:1.4rem}
+@media (max-height:500px){#cx .full{padding-block:16px}#cx .big .av{--s:76px}#cx .pad button{width:52px;height:52px}}
+@media (prefers-reduced-motion:reduce){#cx,#cx *,#cx *::before,#cx *::after{transition:none!important;animation:none!important}}
+</style>
+<script id="cx-js">
+(function(){
+var THEMES=[['#ff5f6d','#b4235a'],['#f7971e','#c2410c'],['#11998e','#065f46'],['#2193b0','#1e3a8a'],['#8e2de2','#4a00e0'],['#ec4899','#831843'],['#06b6d4','#0f766e'],['#f59e0b','#7c2d12'],['#6366f1','#312e81'],['#22c55e','#14532d'],['#64748b','#0f172a'],['#d946ef','#581c87']];
+window.avatarData=function(id){var h=2166136261;String(id||'?').split('').forEach(function(c){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;});return{icon:'user',c:THEMES[h%THEMES.length]};};
+window.OWNER={};
+window.isOwner=function(id){return id==='teacher'||id==='OMAR';};
+window.ownerPhoto=function(){return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(OWNER.photo||'')?OWNER.photo:'';};
+window.avatarHTML=function(id,size){var d=avatarData(id);if(isOwner(id)&&ownerPhoto())return '<span class="av photo"'+(size?' style="--s:'+size+'px"':'')+'><img alt="" src="'+ownerPhoto()+'"></span>';return '<span class="av" style="--a:'+d.c[0]+';--b:'+d.c[1]+(size?';--s:'+size+'px':'')+'"><i class="fas fa-'+d.icon+'"></i></span>';};
+window.safeImg=function(m){return m&&typeof m.img==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.img)?'<img class="cimg" alt="صورة" src="'+m.img+'">':'';};
+document.addEventListener('click',function(e){var v=e.target.closest('.cimg-view');if(v)return v.remove();if(e.target.classList.contains('cimg')){v=document.createElement('div');v.className='cimg-view';var i=new Image();i.src=e.target.src;v.appendChild(i);document.body.appendChild(v);}});
+/* تصغير الصورة قبل الرفع */
+window.addImageButton=function(inputId,send){
+  var inp=document.getElementById(inputId);if(!inp)return;
+  var f=document.createElement('input');f.type='file';f.accept='image/*';f.hidden=true;
+  var b=document.createElement('button');b.type='button';b.className='cimg-btn';b.setAttribute('aria-label','إرسال صورة');b.innerHTML='<i class="fas fa-image"></i>';
+  inp.parentNode.insertBefore(b,inp);inp.parentNode.insertBefore(f,inp);b.onclick=function(){f.click();};
+  f.onchange=function(){var file=f.files[0];f.value='';if(!file)return;var url=URL.createObjectURL(file),img=new Image();
+    img.onerror=function(){URL.revokeObjectURL(url);alert('الصورة دي مش مدعومة');};
+    img.onload=function(){var max=900,q=.75,out;for(var n=0;n<8;n++){var k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<180000)break;max=Math.round(max*.82);q=Math.max(.5,q-.05);}
+      URL.revokeObjectURL(url);b.disabled=true;Promise.resolve(send(out)).catch(function(){alert('فشل إرسال الصورة');}).then(function(){b.disabled=false;});};
+    img.src=url;};
+};
+/* شاشة المكالمة: بتتابع حالة محرك المكالمات وتعرضها */
+window.callUI=function(cfg){
+  var $=function(i){return document.getElementById(i);},el=document.createElement('div');el.id='cx';el.setAttribute('role','dialog');el.setAttribute('aria-label','مكالمة');
+  var B=function(a,ic,cls){return '<button type="button" data-a="'+a+'" aria-label="'+a+'" class="'+(cls||'')+'"><i class="fas fa-'+ic+'"></i></button>';};
+  el.innerHTML='<div class="in"><span class="ava"></span><span class="who"><b class="nm"></b><small>مكالمة صوتية واردة</small></span>'+B('reject','phone','red hang')+B('accept','phone','green')+'</div>'+
+   '<div class="mini"><i class="fas fa-phone"></i><span class="st"></span><i class="fas fa-wave-square"></i></div>'+
+   '<div class="full"><div class="top"><div class="nm"></div><div class="st"></div></div><div class="big ava"></div><div class="pad"><label>'+B('mute','microphone-slash')+'كتم</label><label>'+B('spk','volume-xmark')+'كتم الصوت</label><label>'+B('min','chevron-up')+'تصغير</label></div><div class="pad"><label>'+B('end','phone','red hang')+'إنهاء</label></div></div>';
+  document.body.appendChild(el);
+  var mini=false,last='';
+  var shown=function(i){var e=$(i);return e&&e.style.display&&e.style.display!=='none';};
+  function sync(){
+    var inc=shown(cfg.incoming),act=shown(cfg.active),m=act?(mini?'mini':'full'):inc?'in':'';
+    if(!act)mini=false;
+    if(!act&&!inc){el.removeAttribute('data-m');el.querySelectorAll('button').forEach(function(b){b.classList.remove('on');});var au=$(cfg.audio);if(au)au.muted=false;last='';return;}
+    var who=cfg.who(inc&&!act),key=who.id+who.name;
+    el.classList.toggle('vip',isOwner(who.id));if(key+OWNER.photo!==last){last=key+OWNER.photo;el.querySelectorAll('.nm').forEach(function(n){n.textContent=who.name;});el.querySelectorAll('.ava').forEach(function(n){n.innerHTML=who.avatar;});el.style.setProperty('--a',avatarData(who.id).c[0]);}
+    var t=$(cfg.timer),time=t&&t.textContent!=='00:00'&&t.style.display!=='none'?t.textContent:'';
+    el.querySelectorAll('.st').forEach(function(n){var v=time||cfg.status();if(n.textContent!==v)n.textContent=v;});
+    if(el.getAttribute('data-m')!==m)el.setAttribute('data-m',m);
+  }
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button');
+    if(!b){if(mini){mini=false;sync();}return;}
+    e.stopPropagation();var a=b.dataset.a;
+    if(a==='accept')cfg.accept();else if(a==='reject')cfg.reject();else if(a==='end')cfg.end();
+    else if(a==='mute'){cfg.mute();b.classList.toggle('on');}
+    else if(a==='spk'){var au=$(cfg.audio);au.muted=!au.muted;b.classList.toggle('on',au.muted);}
+    else if(a==='min')mini=true;
+    sync();
+  });
+  var mo=new MutationObserver(sync);
+  [cfg.incoming,cfg.active,cfg.timer,cfg.statusEl].forEach(function(i){if($(i))mo.observe($(i),{attributes:true,childList:true,characterData:true,subtree:true});});
+  sync();
+};
+})();
+</script>
+<script>
+function uidByName(n){for(const o of [_db.students||{},_db.users||{}]){const k=Object.keys(o).find(k=>(o[k].name||k)===n);if(k)return k;}return n;}
+addImageButton('adminChatInp', img => db.ref('omar_data/messages').push({ name: 'المعلم', text: 'صورة', img, time: Date.now(), role: 'admin', isAdmin: true }));
+
+</script>
+<script>
+(function(){
+ const $=i=>document.getElementById(i), ref=db.ref('omar_data/owner');
+ const fail=e=>toast('فشل الحفظ: '+e.message);
+ function fill(){ $('ownerPrev').innerHTML=avatarHTML('teacher',64); }
+ ref.on('value',s=>{window.OWNER=s.val()||{};fill();_chatRenderedKeys.clear();
+  if(_currentPanel==='chat')renderChatMonitor();if(_currentPanel==='radar')renderRadar();if(_currentPanel==='students')renderStudentsPanel();});
+ $('ownerPick').onclick=()=>$('ownerFile').click();
+ $('ownerDel').onclick=()=>ref.child('photo').remove().catch(fail);
+ $('ownerFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('الصورة دي مش مدعومة');};
+  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const side=Math.min(img.width,img.height),x=c.getContext('2d');
+   x.fillStyle='#fff';x.fillRect(0,0,256,256);x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);URL.revokeObjectURL(url);
+   ref.child('photo').set(c.toDataURL('image/jpeg',.85)).then(()=>toast('صورتك اتحفظت')).catch(fail);};
+  img.src=url;
+ };
+})();
+</script>
+<style id="vip-msg-css">
+html body .vip-msg{border:2px solid transparent!important;background:linear-gradient(#0b0718,#0b0718) padding-box,linear-gradient(90deg,#ffd54a,#ff4ecd,#7c5cff,#22d3ee) border-box!important;box-shadow:0 0 16px #ff4ecd88,0 0 28px #7c5cff55!important}
+html body .vip-msg .m-text{background:linear-gradient(90deg,#ffe27a,#ff7ad9,#a78bfa,#67e8f9,#ffe27a)!important;background-size:200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 6px #ff7ad9aa);font-weight:800!important;animation:vipFlow 4s linear infinite!important}
+@keyframes vipFlow{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){html body .vip-msg .m-text{animation:none!important}}
+</style>
+
+<script id="callkit-js">
+/* ══════════════════════════════════════════════════════════════
+   CALLKIT — مكالمات صوت + فيديو (نفس الكود في صفحة الطالب والمعلم)
+   ──────────────────────────────────────────────────────────────
+   مهم جدًا عشان المكالمة تشتغل على نت الموبايل (4G):
+   1) اعمل حساب مجاني على https://dashboard.metered.ca/signup
+   2) من صفحة TURN Server → Add Credential → "Show ICE Servers Array"
+      وانسخ رابط الـ API اللي شكله:
+      https://APPNAME.metered.live/api/v1/turn/credentials?apiKey=XXXX
+   3) حطه في TURN_API_URL تحت (في الملفين: index.html و teacher.html)
+   من غيره المكالمة بتشتغل على نفس الواي فاي بس، وعلى الموبايل بتفضل "جارٍ التوصيل".
+══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var TURN_API_URL = '';
+
+  var BASE_ICE = [
+    { urls: ['stun:stun.relay.metered.ca:80', 'stun:stun.l.google.com:19302'] },
+    { urls: 'turn:global.relay.metered.ca:80', username: '84c28f514daf09527fd8d871', credential: 'j1IQ9L0LkyKMgvTU' },
+    { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: '84c28f514daf09527fd8d871', credential: 'j1IQ9L0LkyKMgvTU' },
+    { urls: 'turn:global.relay.metered.ca:443', username: '84c28f514daf09527fd8d871', credential: 'j1IQ9L0LkyKMgvTU' },
+    { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '84c28f514daf09527fd8d871', credential: 'j1IQ9L0LkyKMgvTU' }
+  ];
+  var icePromise = null;
+  function getIce() {
+    if (!icePromise) {
+      icePromise = !TURN_API_URL ? Promise.resolve(BASE_ICE) : Promise.race([
+        fetch(TURN_API_URL).then(function (r) { return r.json(); }),
+        new Promise(function (_, rej) { setTimeout(rej, 5000); })
+      ]).then(function (list) {
+        return Array.isArray(list) && list.length ? [BASE_ICE[0]].concat(list) : BASE_ICE;
+      }).catch(function () { icePromise = null; return BASE_ICE; });
+    }
+    return icePromise;
+  }
+
+  var P = { sig: 'omar_data/vc_signal', t2s: 'omar_data/vc_ice_t2s', s2t: 'omar_data/vc_ice_s2t', online: 'omar_data/teacher_online' };
+  var FRESH = 90000;
+
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function stopStream(st) { if (st) st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); }
+
+  function media(video, facing) {
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: video ? { facingMode: facing || 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false
+    });
+  }
+
+  /* ── نغمة الرنين ── */
+  var ringCtx = null, ringT = null;
+  function ring(kind) {
+    clearTimeout(ringT); ringT = null;
+    if (ringCtx) { try { ringCtx.close(); } catch (e) {} ringCtx = null; }
+    if (!kind) return;
+    try { ringCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    (function cycle() {
+      if (!ringCtx) return;
+      var t = ringCtx.currentTime, notes = kind === 'in' ? [659, 523] : [440];
+      notes.forEach(function (f, i) {
+        var o = ringCtx.createOscillator(), g = ringCtx.createGain(), s = t + i * 0.22;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(kind === 'in' ? 0.25 : 0.08, s + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + (kind === 'in' ? 0.5 : 1.2));
+        o.connect(g); g.connect(ringCtx.destination); o.start(s); o.stop(s + 1.3);
+      });
+      ringT = setTimeout(cycle, kind === 'in' ? 2200 : 3000);
+    })();
+  }
+
+  /* ════════════════ UI ════════════════ */
+  var CSS = '' +
+  '#ck{position:fixed;z-index:300000;inset:auto;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-180%);width:140px;height:40px;border-radius:24px;background:#07060c;color:#fff;overflow:hidden;direction:rtl;font-family:Cairo,system-ui,sans-serif;opacity:0;visibility:hidden;box-shadow:0 18px 50px #000a,0 0 0 1px #ffffff14;transition:width .5s cubic-bezier(.3,1.3,.5,1),height .5s cubic-bezier(.3,1.3,.5,1),border-radius .4s,transform .45s cubic-bezier(.3,1.25,.5,1),top .35s,opacity .2s,visibility .5s}' +
+  '#ck[data-m]:not([data-m=""]){opacity:1;visibility:visible;transform:translate(-50%,0)}' +
+  '#ck[data-m=in]{width:min(430px,calc(100vw - 16px));height:auto;border-radius:28px}' +
+  '#ck[data-m=mini]{width:min(260px,calc(100vw - 20px));height:46px;cursor:pointer}' +
+  '#ck[data-m=full]{top:0;width:100vw;height:100dvh;border-radius:0;background:radial-gradient(120% 80% at 50% 18%,var(--ckc,#3b1d7a) 0%,#0b0814 55%,#030207 100%)}' +
+  '#ck>section{display:none}#ck[data-m=in]>.ck-in,#ck[data-m=mini]>.ck-mini,#ck[data-m=full]>.ck-full{display:flex}' +
+  '#ck button{border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s,opacity .2s}' +
+  '#ck button:active{transform:scale(.9)}' +
+  '#ck .rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}' +
+  '#ck[data-m=full].rvon .rv{opacity:1}' +
+  '#ck[data-m=full].rvon .ck-ava,#ck[data-m=full].rvon .ck-wave{display:none}' +
+  /* incoming */
+  '#ck .ck-in{flex-direction:column;gap:12px;padding:14px 16px 16px}' +
+  '#ck .ck-in .row{display:flex;align-items:center;gap:12px}' +
+  '#ck .ck-in .who{flex:1;min-width:0}#ck .ck-in .who b{display:block;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ck .ck-in .who small{font-size:.75rem;color:#a7a3b8}' +
+  '#ck .ck-in .acts{display:flex;gap:10px}#ck .ck-in .acts button{flex:1;height:48px;border-radius:16px;gap:8px;font-weight:700;font-size:.85rem}' +
+  '#ck .red{background:#ff3b30!important}#ck .green{background:#30d158!important}#ck .blue{background:#0a84ff!important}' +
+  '#ck .ck-in .av{--s:48px}' +
+  /* mini */
+  '#ck .ck-mini{align-items:center;justify-content:space-between;gap:10px;padding:0 16px;height:100%;font-weight:700;font-size:.85rem}' +
+  '#ck .ck-mini .dot{width:9px;height:9px;border-radius:50%;background:#30d158;box-shadow:0 0 10px #30d158;animation:ckBlink 1.4s infinite!important}' +
+  '#ck .ck-mini .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ck .ck-mini .st{color:#30d158;font-variant-numeric:tabular-nums;direction:ltr}' +
+  /* full */
+  '#ck .ck-full{position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(48px + env(safe-area-inset-top,0px)) 18px calc(26px + env(safe-area-inset-bottom,0px));text-align:center}' +
+  '#ck .ck-top{position:relative;z-index:2;text-shadow:0 2px 12px #000a}#ck .ck-top .nm{font-size:clamp(1.4rem,5.5vw,2.1rem);font-weight:800;overflow-wrap:anywhere}#ck .ck-top .st{margin-top:2px;color:#ffffffbf;font-size:.9rem;font-variant-numeric:tabular-nums}' +
+  '#ck[data-m=full].rvon .ck-top{align-self:stretch;text-align:right;background:linear-gradient(#000a,transparent);margin:-48px -18px 0;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 30px}' +
+  '#ck .ck-ava{position:relative;z-index:1;border-radius:50%}#ck .ck-ava .av{--s:clamp(110px,28vmin,180px);box-shadow:0 20px 60px #0008}' +
+  '#ck .ck-ava::before,#ck .ck-ava::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #ffffff40;animation:ckRing 2.6s ease-out infinite!important}#ck .ck-ava::after{animation-delay:1.3s!important}' +
+  '#ck.live .ck-ava::before,#ck.live .ck-ava::after{display:none}' +
+  '#ck .ck-wave{display:flex;gap:4px;align-items:center;height:26px;opacity:0;transition:opacity .3s;position:relative;z-index:1}#ck.live .ck-wave{opacity:1}' +
+  '#ck .ck-wave i{width:4px;height:8px;border-radius:3px;background:#ffffffcc;animation:ckWave 1s ease-in-out infinite!important}' +
+  '#ck .ck-wave i:nth-child(2){animation-delay:.15s!important}#ck .ck-wave i:nth-child(3){animation-delay:.3s!important}#ck .ck-wave i:nth-child(4){animation-delay:.45s!important}#ck .ck-wave i:nth-child(5){animation-delay:.6s!important}' +
+  '#ck .lv{position:absolute;z-index:3;top:calc(16px + env(safe-area-inset-top,0px));left:14px;width:clamp(96px,26vw,150px);aspect-ratio:3/4;object-fit:cover;border-radius:18px;background:#111;border:2px solid #ffffff40;box-shadow:0 10px 30px #000a;transform:scaleX(-1);display:none}' +
+  '#ck.camon[data-m=full] .lv{display:block}#ck.back .lv{transform:none}' +
+  '#ck .ck-tap{position:relative;z-index:4;display:none!important;background:#fff!important;color:#000!important;border-radius:99px;padding:12px 20px!important;font-weight:800;gap:8px}#ck.needtap .ck-tap{display:flex!important}' +
+  '#ck .ck-bar{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,auto);gap:16px clamp(18px,7vw,40px);justify-content:center;padding:16px 18px;border-radius:30px;background:#ffffff14;border:1px solid #ffffff1a;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}' +
+  '#ck .ck-bar label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.7rem;color:#ffffffcc}' +
+  '#ck .ck-bar button{width:60px;height:60px;border-radius:50%;background:#ffffff26;font-size:1.25rem}' +
+  '#ck .ck-bar button.on{background:#fff;color:#000}#ck .ck-bar .end button{width:70px;height:70px;font-size:1.5rem}' +
+  '#ck .hang i{transform:rotate(135deg)}' +
+  '#ck .ck-toast{position:absolute;z-index:5;left:50%;bottom:170px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:12px;font-size:.8rem;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}#ck .ck-toast.show{opacity:1}' +
+  '@keyframes ckRing{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}' +
+  '@keyframes ckWave{0%,100%{height:6px}50%{height:24px}}@keyframes ckBlink{50%{opacity:.35}}' +
+  '@media (max-height:520px){#ck .ck-full{padding-top:14px;padding-bottom:12px}#ck .ck-ava .av{--s:80px}#ck .ck-bar{gap:10px 18px;padding:10px 14px}#ck .ck-bar button{width:48px;height:48px}#ck .ck-bar .end button{width:54px;height:54px}}' +
+  '#cktoast{position:fixed;z-index:300001;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-150%);background:#111827;color:#fff;border:1px solid #ffffff22;padding:10px 16px;border-radius:14px;font:600 .82rem Cairo,sans-serif;direction:rtl;transition:transform .35s;max-width:calc(100vw - 24px);text-align:center}#cktoast.show{transform:translate(-50%,0)}';
+
+  function B(a, ic, cls, label) {
+    var b = '<button type="button" data-a="' + a + '" aria-label="' + (label || a) + '" class="' + (cls || '') + '"><i class="fas fa-' + ic + '"></i></button>';
+    return label ? '<label>' + b + label + '</label>' : b;
+  }
+
+  function buildUI(api) {
+    var st = document.createElement('style'); st.id = 'ck-css'; st.textContent = CSS; document.head.appendChild(st);
+    var el = document.createElement('div'); el.id = 'ck'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'مكالمة');
+    el.innerHTML =
+      '<video class="rv" playsinline autoplay></video>' +
+      '<section class="ck-in"><div class="row"><span class="ava"></span><span class="who"><b class="nm"></b><small class="sub"></small></span></div>' +
+      '<div class="acts"><button type="button" data-a="reject" class="red"><i class="fas fa-phone-slash"></i> رفض</button>' +
+      '<button type="button" data-a="acceptA" class="green"><i class="fas fa-phone"></i> صوت</button>' +
+      '<button type="button" data-a="acceptV" class="blue"><i class="fas fa-video"></i> فيديو</button></div></section>' +
+      '<section class="ck-mini"><span class="dot"></span><span class="nm"></span><span class="st"></span><i class="fas fa-up-right-and-down-left-from-center"></i></section>' +
+      '<section class="ck-full"><video class="lv" playsinline autoplay muted></video>' +
+      '<div class="ck-top"><div class="nm"></div><div class="st"></div></div>' +
+      '<div class="ck-ava ava"></div><div class="ck-wave"><i></i><i></i><i></i><i></i><i></i></div>' +
+      '<button type="button" class="ck-tap" data-a="tap"><i class="fas fa-volume-high"></i> اضغط هنا لتشغيل الصوت</button>' +
+      '<div class="ck-bar">' + B('mic', 'microphone-slash', '', 'كتم') + B('cam', 'video', '', 'كاميرا') + B('flip', 'camera-rotate', '', 'قلب') +
+      B('spk', 'volume-xmark', '', 'سماعة') + '<span class="end">' + B('end', 'phone', 'red hang', 'إنهاء') + '</span>' + B('min', 'down-left-and-up-right-to-center', '', 'تصغير') + '</div><div class="ck-toast"></div></section>';
+    document.body.appendChild(el);
+    var t = document.createElement('div'); t.id = 'cktoast'; document.body.appendChild(t);
+    var rv = el.querySelector('.rv'), lv = el.querySelector('.lv');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) { if (el.getAttribute('data-m') === 'mini') api.expand(); return; }
+      e.stopPropagation(); api.action(b.getAttribute('data-a'), b);
+    });
+    var ui = {
+      el: el, rv: rv, lv: lv,
+      prime: function (stream) {
+        rv.muted = false; if (rv.srcObject !== stream) rv.srcObject = stream;
+        var p = rv.play(); if (p && p.catch) p.catch(function () {});
+      },
+      play: function () {
+        if (!rv.srcObject) return;
+        var p = rv.play();
+        if (p && p.then) p.then(function () { el.classList.remove('needtap'); }).catch(function () { el.classList.add('needtap'); });
+      },
+      toast: function (msg) {
+        t.textContent = msg; t.classList.add('show'); clearTimeout(t._h);
+        t._h = setTimeout(function () { t.classList.remove('show'); }, 3200);
+      }
+    };
+    return ui;
+  }
+
+  /* ════════════════ ENGINE ════════════════ */
+  window.CallKit = function (o) {
+    var db = o.db, me = o.role, other = me === 'teacher' ? 'student' : 'teacher';
+    var myIce = me === 'teacher' ? P.t2s : P.s2t, peerIce = me === 'teacher' ? P.s2t : P.t2s;
+    var S = null, incoming = null, mini = false;
+
+    var api = { expand: function () { mini = false; render(); }, action: action };
+    var ui = buildUI(api);
+
+    function note(m) { ui.toast(m); }
+
+    function fresh(t) { return !t || Math.abs(Date.now() - t) < FRESH; }
+
+    /* ── render ── */
+    var lastKey = '';
+    function render() {
+      var el = ui.el, m = S ? (mini ? 'mini' : 'full') : incoming ? 'in' : '';
+      var uid = S ? S.uid : incoming ? incoming.uid : null;
+      if (el.getAttribute('data-m') !== m) el.setAttribute('data-m', m);
+      if (!m) { el.className = ''; lastKey = ''; ui.lv.srcObject = null; return; }
+      var name = o.nameOf(uid), id = o.avatarId(uid), key = id + '|' + name + '|' + (window.OWNER && OWNER.photo || '').length;
+      if (key !== lastKey) {
+        lastKey = key;
+        el.querySelectorAll('.nm').forEach(function (n) { n.textContent = name; });
+        el.querySelectorAll('.ava').forEach(function (n) { n.innerHTML = typeof avatarHTML === 'function' ? avatarHTML(id) : ''; });
+        try { el.style.setProperty('--ckc', avatarData(id).c[1]); } catch (e) {}
+        var vip = typeof isOwner === 'function' && isOwner(id);
+        el.querySelectorAll('.nm').forEach(function (n) { n.classList.toggle('vip-name', !!vip); });
+      }
+      if (incoming && !S) {
+        el.querySelector('.ck-in .sub').innerHTML = incoming.video ? '<i class="fas fa-video"></i> مكالمة فيديو واردة' : '<i class="fas fa-phone"></i> مكالمة صوتية واردة';
+        return;
+      }
+      var stx = S.phase === 'out' ? (S.video ? 'مكالمة فيديو · بيرن...' : 'بيرن...') :
+                S.phase === 'connecting' ? 'جارٍ التوصيل...' :
+                S.phase === 'recon' ? 'النت ضعيف · بيحاول يرجع...' : fmt(S.secs);
+      el.querySelectorAll('.st').forEach(function (n) { if (n.textContent !== stx) n.textContent = stx; });
+      var rvOn = !!(S.remoteCam && S.remote && S.remote.getVideoTracks().some(function (t) { return t.readyState === 'live'; }));
+      el.classList.toggle('rvon', rvOn);
+      el.classList.toggle('live', S.phase === 'connected');
+      el.classList.toggle('camon', !!S.camOn);
+      el.classList.toggle('back', S.facing === 'environment');
+      if (S.camOn && S.local && ui.lv.srcObject !== S.local) { ui.lv.srcObject = S.local; ui.lv.play().catch(function () {}); }
+      var q = function (a) { return el.querySelector('[data-a="' + a + '"]'); };
+      q('mic').classList.toggle('on', !S.micOn);
+      q('cam').classList.toggle('on', !!S.camOn);
+      q('cam').querySelector('i').className = 'fas fa-' + (S.camOn ? 'video' : 'video-slash');
+      q('flip').parentNode.style.opacity = S.camOn ? '1' : '.35';
+      q('spk').classList.toggle('on', ui.rv.muted);
+    }
+
+    function action(a, b) {
+      if (a === 'reject') return reject();
+      if (a === 'acceptA') return accept(false);
+      if (a === 'acceptV') return accept(true);
+      if (!S) return;
+      if (a === 'end') return hang();
+      if (a === 'min') { mini = true; return render(); }
+      if (a === 'tap') { ui.play(); return; }
+      if (a === 'mic') {
+        S.micOn = !S.micOn;
+        if (S.local) S.local.getAudioTracks().forEach(function (t) { t.enabled = S.micOn; });
+        return render();
+      }
+      if (a === 'spk') { ui.rv.muted = !ui.rv.muted; if (!ui.rv.muted) ui.play(); return render(); }
+      if (a === 'vol') {
+        S.loud = !S.loud; ui.rv.volume = 1;
+        if (ui.rv.setSinkId && navigator.mediaDevices.enumerateDevices) { /* بعض الأجهزة بس */ }
+        note(S.loud ? 'الصوت على أعلى مستوى' : 'الصوت عادي'); return render();
+      }
+      if (a === 'cam') return toggleCam();
+      if (a === 'flip') return flipCam();
+    }
+
+    /* ── PeerConnection ── */
+    function mkPc(s, ice) {
+      var pc = new RTCPeerConnection({ iceServers: ice, iceCandidatePoolSize: 4 });
+      pc.ontrack = function (e) {
+        if (S !== s) return;
+        if (s.remote.getTracks().indexOf(e.track) < 0) s.remote.addTrack(e.track);
+        if (ui.rv.srcObject !== s.remote) ui.rv.srcObject = s.remote;
+        ui.play();
+        e.track.onunmute = function () { ui.play(); render(); };
+        e.track.onmute = render;
+        render();
+      };
+      pc.onicecandidate = function (e) {
+        if (e.candidate && S === s) db.ref(myIce + '/' + s.uid).push({ id: s.id, c: e.candidate.toJSON() });
+      };
+      var onState = function () {
+        if (S !== s) return;
+        var x = pc.connectionState || pc.iceConnectionState;
+        if (x === 'connected' || x === 'completed') {
+          clearTimeout(s.grace); clearTimeout(s.connT);
+          if (s.phase !== 'connected') {
+            s.phase = 'connected'; ring(false); ui.play();
+            if (!s.tick) s.tick = setInterval(function () { if (S === s && s.phase === 'connected') { s.secs++; render(); } }, 1000);
+          }
+          render();
+        } else if (x === 'disconnected') {
+          if (s.phase === 'connected') { s.phase = 'recon'; render(); }
+          clearTimeout(s.grace);
+          s.grace = setTimeout(function () {
+            if (S === s && !/connected|completed/.test(pc.connectionState || pc.iceConnectionState)) { note('الاتصال اتقطع'); hang(); }
+          }, 15000);
+        } else if (x === 'failed') {
+          note('تعذّر الاتصال — النت عند أحد الطرفين مانع المكالمة'); hang();
+        }
+      };
+      pc.onconnectionstatechange = onState;
+      pc.oniceconnectionstatechange = onState;
+      return pc;
+    }
+
+    function flush(s) {
+      var q = s.q; s.q = [];
+      q.forEach(function (c) { s.pc.addIceCandidate(c).catch(function () {}); });
+    }
+
+    function armConnect(s) {
+      clearTimeout(s.connT);
+      s.connT = setTimeout(function () {
+        if (S === s && s.phase === 'connecting') { note('مقدرناش نوصل الطرفين ببعض — جرب واي فاي أو نت تاني'); hang(); }
+      }, 30000);
+    }
+
+    function watch(s) {
+      var ref = db.ref(P.sig + '/' + s.uid);
+      var f = function (snap) {
+        if (S !== s) return;
+        var d = snap.val();
+        if (!d || (d.callId && d.callId !== s.id)) { cleanup(); return; }
+        if (d.status === 'accepted' && d.answer && s.role === 'caller' && s.pc && s.pc.signalingState === 'have-local-offer') {
+          clearTimeout(s.noAns); ring(false); s.phase = 'connecting'; armConnect(s);
+          s.pc.setRemoteDescription(d.answer).then(function () { flush(s); }).catch(function (e) { console.error(e); });
+        } else if (d.status === 'ended' || d.status === 'rejected') {
+          if (d.status === 'rejected') note('رفض المكالمة');
+          else if (s.phase === 'connected' || s.phase === 'recon') note('المكالمة انتهت');
+          cleanup(); return;
+        }
+        var rc = !!(d.cam && d.cam[other]);
+        if (s.remoteCam !== rc) { s.remoteCam = rc; }
+        render();
+      };
+      ref.on('value', f); s.offs.push(function () { ref.off('value', f); });
+      var ir = db.ref(peerIce + '/' + s.uid);
+      var g = function (snap) {
+        var c = snap.val();
+        if (S !== s || !c || c.id !== s.id || !c.c) return;
+        if (s.pc && s.pc.remoteDescription) s.pc.addIceCandidate(c.c).catch(function () {});
+        else s.q.push(c.c);
+      };
+      ir.on('child_added', g); s.offs.push(function () { ir.off('child_added', g); });
+    }
+
+    function newState(uid, id, role, video) {
+      var s = { uid: uid, id: id, role: role, video: !!video, camOn: false, micOn: true, offs: [], q: [], phase: role === 'caller' ? 'out' : 'connecting', secs: 0, facing: 'user' };
+      s.remote = new MediaStream();
+      return s;
+    }
+
+    async function grab(s, video) {
+      try { s.local = await media(video, s.facing); s.camOn = !!video; }
+      catch (e) {
+        if (!video) throw e;
+        s.local = await media(false); s.camOn = false; note('الكاميرا مش متاحة — المكالمة هتبقى صوت بس');
+      }
+    }
+
+    /* ── اتصال ── */
+    async function start(uid, video) {
+      if (!uid) return;
+      if (S || incoming) { note('في مكالمة شغالة'); return; }
+      if (!navigator.mediaDevices || !window.RTCPeerConnection) { alert('المتصفح ده مش بيدعم المكالمات. افتح الموقع من Chrome أو Safari.'); return; }
+      var s = S = newState(uid, newId(), 'caller', video); mini = false;
+      ui.prime(s.remote); render();
+      try { await grab(s, video); }
+      catch (e) { S = null; render(); alert('لازم تسمح للموقع باستخدام الميكروفون' + (video ? ' والكاميرا' : '')); return; }
+      if (S !== s) { stopStream(s.local); return; }
+      ring('out');
+      var ice = await getIce();
+      await Promise.all([db.ref(P.t2s + '/' + uid).remove(), db.ref(P.s2t + '/' + uid).remove()]).catch(function () {});
+      if (S !== s) { stopStream(s.local); return; }
+      s.pc = mkPc(s, ice);
+      var a = s.local.getAudioTracks()[0], v = s.local.getVideoTracks()[0];
+      s.aT = s.pc.addTransceiver(a || 'audio', { direction: 'sendrecv', streams: [s.local] });
+      s.vT = s.pc.addTransceiver(v || 'video', { direction: 'sendrecv', streams: [s.local] });
+      var offer = await s.pc.createOffer();
+      await s.pc.setLocalDescription(offer);
+      if (S !== s) return;
+      var cam = {}; cam[me] = s.camOn;
+      var ref = db.ref(P.sig + '/' + uid);
+      await ref.set({ status: 'ringing', caller: me, callId: s.id, video: !!video, offer: { type: offer.type, sdp: offer.sdp }, cam: cam, time: Date.now() });
+      try { ref.onDisconnect().update({ status: 'ended' }); } catch (e) {}
+      watch(s);
+      s.noAns = setTimeout(function () { if (S === s && s.phase === 'out') { note('مفيش رد'); hang(); } }, 45000);
+      render();
+    }
+
+    /* ── رد ── */
+    async function accept(video) {
+      var inc = incoming; if (!inc || S) return;
+      incoming = null; ring(false); mini = false;
+      var s = S = newState(inc.uid, inc.id, 'callee', video);
+      ui.prime(s.remote); render();
+      try { await grab(s, video); }
+      catch (e) {
+        S = null; render(); alert('لازم تسمح للموقع باستخدام الميكروفون');
+        db.ref(P.sig + '/' + inc.uid).update({ status: 'rejected' }); return;
+      }
+      if (S !== s) { stopStream(s.local); return; }
+      var ice = await getIce(); if (S !== s) { stopStream(s.local); return; }
+      try {
+        s.pc = mkPc(s, ice);
+        await s.pc.setRemoteDescription(inc.offer);
+        s.pc.getTransceivers().forEach(function (t) {
+          var k = t.receiver && t.receiver.track && t.receiver.track.kind;
+          var tr = k === 'audio' ? s.local.getAudioTracks()[0] : k === 'video' ? s.local.getVideoTracks()[0] : null;
+          if (!k) return;
+          if (k === 'audio') s.aT = t; else s.vT = t;
+          t.direction = 'sendrecv';
+          t.sender.replaceTrack(tr || null);
+          if (t.sender.setStreams) try { t.sender.setStreams(s.local); } catch (e) {}
+        });
+        watch(s); flush(s);
+        var ans = await s.pc.createAnswer();
+        await s.pc.setLocalDescription(ans);
+        if (S !== s) return;
+        var upd = { status: 'accepted', answer: { type: ans.type, sdp: ans.sdp } };
+        upd['cam/' + me] = s.camOn;
+        var ref = db.ref(P.sig + '/' + s.uid);
+        await ref.update(upd);
+        try { ref.onDisconnect().update({ status: 'ended' }); } catch (e) {}
+        armConnect(s); render();
+      } catch (e) { console.error(e); note('حصلت مشكلة في المكالمة'); hang(); }
+    }
+
+    function reject() {
+      var inc = incoming; if (!inc) return;
+      incoming = null; ring(false); render();
+      db.ref(P.sig + '/' + inc.uid).once('value').then(function (sn) {
+        var d = sn.val(); if (d && d.callId === inc.id && d.status === 'ringing') sn.ref.update({ status: 'rejected' });
+      });
+    }
+
+    function hang() {
+      var s = S; if (!s) return;
+      db.ref(P.sig + '/' + s.uid).once('value').then(function (sn) {
+        var d = sn.val(); if (d && d.callId === s.id) sn.ref.update({ status: 'ended' });
+      });
+      cleanup();
+    }
+
+    function cleanup() {
+      var s = S; if (!s) return; S = null; mini = false;
+      clearTimeout(s.noAns); clearTimeout(s.grace); clearTimeout(s.connT); clearInterval(s.tick);
+      s.offs.forEach(function (f) { try { f(); } catch (e) {} });
+      try { db.ref(P.sig + '/' + s.uid).onDisconnect().cancel(); } catch (e) {}
+      if (s.pc) try { s.pc.close(); } catch (e) {}
+      stopStream(s.local);
+      db.ref(myIce + '/' + s.uid).remove();
+      ring(false);
+      ui.rv.srcObject = null; ui.rv.muted = false; ui.el.classList.remove('needtap');
+      render();
+      if (o.onChange) o.onChange();
+    }
+
+    /* ── كاميرا ── */
+    async function toggleCam() {
+      var s = S; if (!s || !s.vT || s.busy) return; s.busy = true;
+      try {
+        if (s.camOn) {
+          s.local.getVideoTracks().forEach(function (t) { s.local.removeTrack(t); t.stop(); });
+          await s.vT.sender.replaceTrack(null); s.camOn = false;
+        } else {
+          var st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: s.facing, width: { ideal: 640 }, height: { ideal: 480 } } });
+          if (S !== s) { stopStream(st); return; }
+          var t = st.getVideoTracks()[0]; s.local.addTrack(t);
+          await s.vT.sender.replaceTrack(t); s.camOn = true;
+          ui.lv.srcObject = null;
+        }
+        db.ref(P.sig + '/' + s.uid + '/cam/' + me).set(s.camOn);
+      } catch (e) { note('مش قادر أفتح الكاميرا'); }
+      finally { s.busy = false; render(); }
+    }
+    async function flipCam() {
+      var s = S; if (!s || !s.camOn || s.busy) return; s.busy = true;
+      var want = s.facing === 'user' ? 'environment' : 'user';
+      try {
+        var st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: want }, width: { ideal: 640 }, height: { ideal: 480 } } });
+        var t = st.getVideoTracks()[0];
+        s.local.getVideoTracks().forEach(function (o2) { s.local.removeTrack(o2); o2.stop(); });
+        s.local.addTrack(t); await s.vT.sender.replaceTrack(t);
+        s.facing = want; ui.lv.srcObject = null;
+      } catch (e) { note('الجهاز ده فيه كاميرا واحدة'); }
+      finally { s.busy = false; render(); }
+    }
+
+    /* ── مكالمات واردة ── */
+    function onSig(uid, d) {
+      if (d && d.status === 'ringing' && d.caller === other && d.offer && fresh(d.time)) {
+        if (!S && !incoming) {
+          incoming = { uid: uid, id: d.callId || ('t' + d.time), video: !!d.video, offer: d.offer };
+          ring('in'); if (navigator.vibrate) try { navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+          render(); if (o.onIncoming) o.onIncoming(uid);
+        }
+        return;
+      }
+      if (incoming && incoming.uid === uid && (!d || (d.callId || ('t' + d.time)) !== incoming.id || d.status !== 'ringing')) {
+        var missed = d && (d.status === 'ended') ;
+        incoming = null; ring(false); render();
+        if (missed && o.onMissed) o.onMissed(uid);
+      }
+    }
+
+    if (me === 'student') {
+      o.whenUid(function (uid) {
+        db.ref(P.sig + '/' + uid).on('value', function (sn) { onSig(uid, sn.val()); });
+      });
+    } else {
+      var r = db.ref(P.sig);
+      r.on('child_added', function (sn) { onSig(sn.key, sn.val()); });
+      r.on('child_changed', function (sn) { onSig(sn.key, sn.val()); });
+      r.on('child_removed', function (sn) { onSig(sn.key, null); });
+    }
+    db.ref(P.online).on('value', function (sn) { if (o.onOnline) o.onOnline(sn.val() === true); });
+
+    getIce();
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S && !mini) { mini = true; render(); } });
+
+    return {
+      start: start, accept: accept, reject: reject, hang: hang,
+      busy: function () { return !!(S || incoming); },
+      setOnline: function (v) {
+        var ref = db.ref(P.online);
+        if (v) ref.onDisconnect().set(false);
+        return ref.set(!!v);
+      }
+    };
+  };
+})();
+
+</script>
+<script id="callkit-teacher">
+(function(){
+  var ck=null, online=false;
+  function nameOf(uid){ var s=_db.students&&_db.students[uid], u=_db.users&&_db.users[uid]; return (s&&s.name)||(u&&u.name)||uid; }
+  function onlineUI(){
+    var dot=document.getElementById('vcAdmStatusDot'),txt=document.getElementById('vcAdmStatusTxt'),btn=document.getElementById('vcAdmOnlineBtn');
+    if(dot){dot.style.background=online?'#22c55e':'#6b7280';dot.style.boxShadow=online?'0 0 8px #22c55e':'none';}
+    if(txt)txt.textContent=online?'Online — الطلاب يقدروا يكلموك':'Offline';
+    if(btn){btn.textContent=online?'Go Offline':'Go Online';btn.style.color=online?'#f87171':'#4ade80';btn.style.borderColor=online?'rgba(239,68,68,.4)':'rgba(34,197,94,.4)';btn.style.background=online?'rgba(239,68,68,.1)':'rgba(34,197,94,.15)';}
+  }
+  function populate(){
+    var sel=document.getElementById('vcAdmTarget'); if(!sel) return;
+    var prev=sel.value, names={};
+    Object.keys(_db.students||{}).forEach(function(u){names[u]=nameOf(u);});
+    Object.keys(_db.users||{}).forEach(function(u){if(!names[u])names[u]=nameOf(u);});
+    sel.innerHTML='<option value="">— اختار طالب —</option>'+Object.keys(names).map(function(u){return '<option value="'+escA(u)+'">'+escA(names[u])+'</option>';}).join('');
+    if(prev) sel.value=prev;
+  }
+  var orig=window.renderVoicePanel;
+  window.renderVoicePanel=function(){ if(orig) orig(); populate(); };
+  window.vcAdmInit=function(){
+    if(ck) return;
+    ck=CallKit({db:db, role:'teacher', nameOf:nameOf, avatarId:function(u){return u;},
+      onOnline:function(v){online=v;onlineUI();},
+      onIncoming:function(){var b=document.getElementById('vcAdmCallBadge');if(b)b.style.display='block';},
+      onChange:function(){var b=document.getElementById('vcAdmCallBadge');if(b)b.style.display='none';}});
+  };
+  function startWith(video){
+    if(!ck) window.vcAdmInit();
+    var uid=document.getElementById('vcAdmTarget')?.value;
+    if(!uid){ toast('اختار الطالب الأول'); return; }
+    ck.start(uid, video);
+  }
+  window.vcAdmStartCall=function(){ startWith(false); };
+  window.vcAdmStartVideo=function(){ startWith(true); };
+  window.vcAdmToggleOnline=function(){ if(!ck) window.vcAdmInit(); ck.setOnline(!online); };
+  window.vcAdmHangup=function(){ck&&ck.hang();}; window.vcAdmAccept=function(){ck&&ck.accept(false);}; window.vcAdmReject=function(){ck&&ck.reject();}; window.vcAdmToggleMute=function(){};
+  window.vcAdmCall=function(uid,video){ if(!ck) window.vcAdmInit(); ck.start(uid,!!video); };
+})();
+</script>
+<script id="cheater-js">(()=>{let users={},started=false;
+function draw(){const box=document.getElementById('cheaterList');if(!box)return;
+const rows=Object.entries(users).flatMap(([uid,u])=>Object.entries((u&&u.cheat)||{}).map(([ex,c])=>({uid,ex,...c}))).sort((a,b)=>(b.blocked?1:0)-(a.blocked?1:0)||b.time-a.time);
+box.innerHTML=rows.length?rows.map(r=>`<div class="card" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-family:Cairo,sans-serif"><div><b>${escA(stuInfo(r.uid).name)}</b><div style="font-size:.78rem">${escA(r.title||r.ex)} · خرج ${escA(r.count)} مرة · ${escA(new Date(r.time).toLocaleString('ar-EG'))}</div><div style="font-size:.78rem;color:${r.blocked?'#f87171':'#fbbf24'}">${r.blocked?'اتطلع من الامتحان':r.count>1?'أخد التحذير التاني':'أخد التحذير الأول'}</div></div>${r.blocked?`<button type="button" class="btn green" data-allow="${escA(r.uid)}" data-ex="${escA(r.ex)}">دخّله تاني</button>`:''}</div>`).join(''):'<div class="empty-state">مفيش حد خرج من الامتحان.</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-allow]');if(!b)return;if(!confirm('تدخّل الطالب الامتحان تاني؟'))return;db.ref('omar_data/users/'+b.dataset.allow+'/cheat/'+b.dataset.ex).remove().then(()=>toast('الطالب يقدر يدخل الامتحان تاني')).catch(()=>toast('حصل خطأ، جرب تاني'))});
+const S0=window.switchPanel;window.switchPanel=function(id){S0(id);if(id==='cheater'){if(!started){started=true;db.ref('omar_data/users').on('value',s=>{users=s.val()||{};draw()})}draw()}};
+})();</script>
+</body>
+</html>
