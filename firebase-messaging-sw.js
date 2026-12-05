@@ -16,6 +16,7 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 const ICON = new URL('favicon-192.png', self.registration.scope).href;
+const BADGE = new URL('badge-96.png', self.registration.scope).href;
 
 /* التطبيق مقفول أو في الخلفية */
 messaging.onBackgroundMessage((payload) => {
@@ -25,9 +26,9 @@ messaging.onBackgroundMessage((payload) => {
   return self.registration.showNotification(d.title || 'BY HIM', {
     body: d.body || '',
     icon: ICON,
-    badge: ICON,
+    badge: BADGE,
     tag: d.tag || d.id || 'byhim',          // نفس الـ tag = إشعار واحد بيتحدّث (مفيش تكرار)
-    renotify: call,                          // المكالمة ترن تاني لو اتبعتت تاني
+    renotify: true,                          // كل رسالة جديدة بتنبّه (حتى لو نفس الـ tag)
     requireInteraction: call,
     vibrate: call ? [400, 200, 400, 200, 400] : [160, 80, 160],
     dir: 'rtl',
