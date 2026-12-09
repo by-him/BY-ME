@@ -1840,7 +1840,7 @@ function onCheat(e){const who=(D.students[e.uid]||{}).name||e.name||e.uid;
  beep();flashTitle(who);tele('تنبيه غش: '+who+' خرج من '+(e.title||e.exId)+' (المرة '+e.n+')')}
 let ft=null;function flashTitle(w){clearInterval(ft);let n=0;const t=document.title;ft=setInterval(()=>{document.title=n++%2?t:'⚠️ غش: '+w;if(n>12){clearInterval(ft);document.title=t}},700)}
 const whyTxt=w=>({hidden:'خرج من الصفحة (تاب أو تطبيق تاني)',pagehide:'قفل أو سيب الصفحة',blur:'غيّر النافذة أو الشاشة'}[w]||'خرج من صفحة الامتحان');
-function cheatBadge(){const seen=+localStorage.getItem('byhim_cheat_seen')||0,n=Object.values(D.events).filter(e=>e.time>seen).length;$('#bd-cheat').textContent=n?(n>99?'99+':n):''}
+function cheatBadge(){const e=$('#bd-cheat');if(!e)return;const seen=+localStorage.getItem('byhim_cheat_seen')||0,n=Object.values(D.events).filter(e=>e.time>seen).length;e.textContent=n?(n>99?'99+':n):''}
 
 /* ───── مركز الإشعارات (Push) ───── */
 const PUSH_T={manual:['إشعار يدوي','fa-bell'],exam:['امتحان','fa-file-pen'],lesson:['درس','fa-circle-play'],unit:['وحدة','fa-layer-group'],result:['نتيجة','fa-marker'],chat:['شات','fa-comments'],call:['مكالمة','fa-phone'],announce:['إعلان','fa-bullhorn'],broadcast:['رسالة','fa-paper-plane'],timer:['مؤقت','fa-hourglass-half'],general:['عام','fa-bell']};
@@ -1936,7 +1936,7 @@ function drawPush(){
 
 /* ───── التنقل ───── */
 function go(id){PANEL=id;location.hash=id;$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='pn-'+id));$$('.nv-i').forEach(b=>b.classList.toggle('on',b.dataset.p===id));$('main').scrollTop=0;
- if(id==='cheat'){localStorage.setItem('byhim_cheat_seen',Date.now());cheatBadge()}paint(true)}
+ if(id==='cheat'){localStorage.setItem('byhim_cheat_seen',Date.now());cheatBadge()}if(id==='grade'){localStorage.setItem('byhim_grade_seen',String(Date.now()));gradeBadge()}paint(true)}
 document.addEventListener('click',e=>{const b=e.target.closest('.nv-i');if(b)go(b.dataset.p)});
 function paint(){({home:drawHome,cheat:drawCheat,students:drawStudents,exams:drawExams,grade:drawGrade,lect:drawLect,archive:drawArchive,timer:drawTimer,msg:drawMsg,chat:drawChat,calls:drawCalls,push:drawPush,settings:drawSettings}[PANEL]||(()=>{}))()}
 
@@ -2196,7 +2196,9 @@ function wizard(id,from){
 /* ───── التصحيح (المقالي والمختلط) ───── */
 function subsOf(st){const out=[];allUids().forEach(u=>{const U=D.users[u]||{},s=U.subs||{};Object.keys(s).forEach(id=>{const x=s[id];if(!x||typeof x!=='object')return;const pend=x.status==='pending'&&(U.pending||{})[id]!==undefined;if(st==='pending'?pend:x.status==='graded')out.push({u,id,x})})});return out.sort((a,b)=>st==='pending'?(a.x.time||0)-(b.x.time||0):((b.x.grade||{}).time||0)-((a.x.grade||{}).time||0))}
 let gradeSeen=null;
-function gradeBadge(){const p=subsOf('pending'),n=p.length,e=$('#bd-grade');if(e)e.textContent=n?(n>99?'99+':n):'';const keys=p.map(s=>s.u+'|'+s.id);if(gradeSeen&&READY){keys.filter(k=>!gradeSeen.has(k)).forEach(k=>{const s=p.find(x=>x.u+'|'+x.id===k);toast(info(s.u).name+' سلّم «'+(s.x.title||s.id)+'» وبيستنى التصحيح',null,6000)})}gradeSeen=new Set(keys)}
+function gradeSeenInit(){if(localStorage.getItem('byhim_grade_seen')===null)localStorage.setItem('byhim_grade_seen',String(Date.now()-864e5))}
+function finishedNew(){const seen=+localStorage.getItem('byhim_grade_seen')||0;let n=0;allUids().forEach(u=>{info(u).hist.forEach(x=>{const t=+x.time||+x.gradedAt||0;if(t>seen)n++})});return n}
+function gradeBadge(){gradeSeenInit();const p=subsOf('pending'),n=p.length,e=$('#bd-grade');const c=Math.max(n,finishedNew());if(e)e.textContent=c?(c>99?'99+':c):'';const keys=p.map(s=>s.u+'|'+s.id);if(gradeSeen&&READY){keys.filter(k=>!gradeSeen.has(k)).forEach(k=>{const s=p.find(x=>x.u+'|'+x.id===k);toast(info(s.u).name+' سلّم «'+(s.x.title||s.id)+'» وبيستنى التصحيح',null,6000)})}gradeSeen=new Set(keys)}
 function drawGrade(){const b=$('#pn-grade');if(!b.dataset.b){b.dataset.b=1;b.dataset.f='pending';b.innerHTML='<div class="ph"><div><h1>التصحيح</h1><p>الامتحانات المقالية والمختلطة اللي سلّمها الطلاب. صحّح وابعت الدرجة، وبتوصل للطالب فوراً على كارت الامتحان.</p></div></div><div class="row" id="gf" style="margin-bottom:16px"></div><div id="gl"></div>';
   $('#gf').onclick=e=>{const x=e.target.closest('[data-gf]');if(x){b.dataset.f=x.dataset.gf;drawGrade()}}}
  const f=b.dataset.f,P=subsOf('pending'),G=subsOf('graded'),L=f==='pending'?P:G.slice(0,60);
