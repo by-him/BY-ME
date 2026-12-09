@@ -3278,12 +3278,13 @@ function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1
         '<video data-mpv="' + esc(key) + '" autoplay playsinline muted></video>' +
         '<div class="e"><i class="fas fa-video-slash"></i><span>' + (s.cam === 'on' ? 'بيتصل...' : 'الكاميرا مقفولة') + '</span></div></div>';
 
-      var who = '<div class="mn-who"><b>' + esc(nm) + '</b><small>' + esc(s.title || r.ex) + ' · ' + mins + ' د</small></div>';
+      var who = '<div class="mn-who"><b>' + esc(nm) + '</b><small>' + esc(s.title || r.ex) + ' · ' + mins + ' د' + (s.faceOk === false ? ' · <b>وشه مش ظاهر</b>' : '') + (s.block ? ' · <b>محجوب</b>' : '') + '</small></div>';
       var stw = '<span class="mn-w ' + st.k + '">' + st.w + '</span>';
 
       var cta = '<div class="mn-cta">' +
         '<button type="button" data-mpchat="' + esc(u) + '" data-ex="' + esc(r.ex) + '">رسالة</button>' +
-        '<button type="button" data-mpkick="' + esc(r.ex) + '" data-u="' + esc(u) + '">طرد</button></div>';
+        '<button type="button" data-mpblock="' + esc(r.ex) + '" data-u="' + esc(u) + '">' + (s.block ? 'رجّع الطالب' : 'احجب') + '</button>' +
+'<button type="button" data-mpkick="' + esc(r.ex) + '" data-u="' + esc(u) + '">طرد</button></div>';
 
       var cardHead;
       if (V === 1) {
@@ -3384,7 +3385,15 @@ function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1
     var ch = e.target.closest('[data-mpchat]');
     if (ch) { openChat(ch.dataset.mpchat, ch.dataset.ex); return }
 
-    var kk = e.target.closest('[data-mpkick]');
+    var bl = e.target.closest('[data-mpblock]');
+if (bl) {
+var path = 'proctor/sessions/' + bl.dataset.mpblock + '/' + bl.dataset.u;
+var on = !(((PS[bl.dataset.mpblock] || {})[bl.dataset.u] || {}).block);
+ref(path + '/block').set(on).then(function () { toast(on ? 'الطالب اتحجب' : 'الطالب رجع') }).catch(function () { toast('الأمر ما وصلش، جرّب تاني') });
+return;
+}
+
+var kk = e.target.closest('[data-mpkick]');
     if (kk) {
       var ku = kk.dataset.u, kex = kk.dataset.mpkick;
       var nm = (D.students[ku] || {}).name || ku;
