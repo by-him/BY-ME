@@ -1773,6 +1773,7 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const D={users:{},students:{},msgs:{},meta:{},custom:{},ann:{},events:{},timer:null,owner:{},archive:{},lect:{},lviews:{}};
 let SKEW=0;
 let PANEL='home',READY=false;
+let LOGINMODE='full',PROCSET={};
 
 /* ───── أدوات ───── */
 const ago=t=>{if(!t)return'—';const m=Math.floor((Date.now()-t)/6e4);return m<1?'دلوقتي':m<60?'من '+m+' دقيقة':m<1440?'من '+Math.floor(m/60)+' ساعة':'من '+Math.floor(m/1440)+' يوم'};
@@ -1786,6 +1787,40 @@ let actx=null;function beep(){try{actx=actx||new(window.AudioContext||window.web
 function tele(m){if(!CONFIG.tele.token)return;fetch('https://api.telegram.org/bot'+CONFIG.tele.token+'/sendMessage?chat_id='+CONFIG.tele.chat+'&text='+encodeURIComponent(m)).catch(()=>{})}
 const allUids=()=>[...new Set([...Object.keys(D.students),...Object.keys(D.users).filter(u=>!(D.users[u]||{}).removed||D.students[u])])];
 function info(uid){const s=D.students[uid]||{},u=D.users[uid]||{},p=Object.assign({},u.profile,u.teacher_profile),g=u.google||{};return{s,u,p,name:s.name||u.name||uid,photo:phOk(g.photo)?g.photo:'',hist:Object.values(u.history||{}).filter(x=>x&&typeof x.score==='number')}}
+/* ── الحضور المباشر ────────────────────────────────────────────────────
+   بيقرا users/<uid>/presence (اللي الطالب بيكتبه بعد الدخول).
+   «متصل» = نبضة حديثة + مفيش خروج. قطعة نت قصيرة مابتنزّلوش،
+   وقفل التطبيق بينزّله على طول. لو مفيش presence (نسخة قديمة من
+   التطبيق) بنرجع لـ live القديم زي ما كان.
+   ─────────────────────────────────────────────────────────────────── */
+var PGRACE = 50000, PRES = {};
+function pres(u){
+  var x = D.users[u] || {}, p = (PRES[u] && typeof PRES[u] === 'object') ? PRES[u] : null;
+  var o = { on: false, at: 0, text: '', kind: '', ex: '', q: 0, qt: 0, seen: +x.lastSeen || 0 };
+  if(p){
+    o.at = +p.at || 0;
+    o.on = !!o.at && (Date.now() - o.at) < PGRACE && p.on !== false;
+    o.kind = String(p.kind || '');
+    o.text = String(p.text || '');
+    o.ex = String(p.examTitle || '');
+    o.q = +p.q || 0;
+    o.qt = +p.qTotal || 0;
+    if(o.at) o.seen = Math.max(o.at, o.seen);
+  } else {
+    o.on = !!x.live;
+  }
+  return o;
+}
+function liveChip(L){
+  if(!L || !L.on) return '';
+  if(L.kind === 'exam' && L.q && L.qt){
+    var tt = String(L.ex || '').replace(/^امتحان\s+/, '').trim();
+    var b = tt ? 'بيحل امتحان ' + tt : 'بيحل امتحان';
+    return '<div class="lvc"><span class="lvd"></span><span class="lvt">' + esc(b) + '</span><b>سؤال ' + L.q + ' من ' + L.qt + '</b></div>';
+  }
+  return '<div class="lvc"><span class="lvd"></span><span class="lvt">' + esc(L.text || 'في التطبيق') + '</span></div>';
+}
+
 const COLS=[['#2d5bff','#8a5cff'],['#19c39a','#0b7d63'],['#ff6a55','#c23a28'],['#ffb84d','#c2410c'],['#8a5cff','#4a00e0'],['#e0489a','#831843']];
 function hue(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]}
 function avatar(uid,size){if(uid==='teacher'||uid==='OMAR'&&false){return ownerAv(size)}const i=info(uid),c=hue(uid);return '<span class="av" style="--s:'+(size||40)+'px;--a:'+c[0]+';--b2:'+c[1]+'">'+(i.photo?'<img alt="" src="'+esc(i.photo)+'">':esc((i.name||'?').charAt(0)))+'</span>'}
@@ -1801,12 +1836,17 @@ $('#out').onclick=()=>{if(confirm('تسجيل الخروج من اللوحة؟')
 if(sessionStorage.getItem('byhim_adm')==='1')enter();
 
 /* ───── اشتراكات Firebase ───── */
-let tick=null;const later=()=>{if(tick)return;tick=requestAnimationFrame(()=>{tick=null;paint()})};
+let tick=null,lastPaintAt=0;
+const later=()=>{if(tick)return;const w=Math.max(0,400-(Date.now()-lastPaintAt));tick=setTimeout(()=>{tick=null;lastPaintAt=Date.now();paint()},w)};
+/* الحضور بيقدم لوحده: نعيد الرسم كل ٢٠ ثانية عشان «متصل» تنزل لما النبض يقف */
+setInterval(()=>{if(PANEL==='students'||PANEL==='home')later()},20000);
 function boot(){
  ref('users').on('value',s=>{D.users=s.val()||{};later();cheatBadge();gradeBadge();reqWatch()});
  ref('lectures').on('value',s=>{D.lect=s.val()||{};if(PANEL==='lect')drawLect();MG&&MG.paint()});
  ref('lect_views').on('value',s=>{D.lviews=s.val()||{};if(PANEL==='lect')drawLect()});
  ref('students').on('value',s=>{D.students=s.val()||{};D.sl=1;later();try{window.BYMonitor&&BYMonitor.draw&&PANEL==='monitor'&&BYMonitor.draw()}catch(e){}});
+ /* حضور الطلاب: مسار منفصل عشان ما يعملش رندر للطالب، وبيتحدّث لحظياً */
+ ref('presence').on('value',s=>{PRES=s.val()||{};if(PANEL==='students'||PANEL==='home')later()});
  ref('messages').limitToLast(150).on('value',s=>{D.msgs=s.val()||{};if(PANEL==='chat')drawChat()});
  db.ref('.info/serverTimeOffset').on('value',s=>{SKEW=+s.val()||0});
  ref('exams_meta').on('value',s=>{D.meta=s.val()||{};D.metaOk=true;migrateIdx();if(PANEL==='exams')drawExams();sweep()});
@@ -1835,6 +1875,8 @@ async function migrateIdx(){
 }
  ref('announcements').on('value',s=>{D.ann=s.val()||{};if(PANEL==='msg')drawMsg()});
  ref('exam_timer').on('value',s=>{D.timer=s.val();if(PANEL==='timer')drawTimer()});
+ ref('settings/studentLogin').on('value',s=>{const v=s.val()||{};LOGINMODE=v.mode==='quick'?'quick':'full';if(PANEL==='settings')drawAuthCards()});
+ ref('proctor/settings').on('value',s=>{PROCSET=s.val()||{};if(PANEL==='settings')drawAuthCards()});
  ref('owner').on('value',s=>{Object.keys(D.owner).forEach(k=>delete D.owner[k]);Object.assign(D.owner,s.val()||{});if(PANEL==='chat')drawChat();if(PANEL==='settings')drawSettings();$('#meav').innerHTML=ownerAv(40)});
  /* أحداث الغش لايف: أي خروج من الامتحان بيظهر هنا فوراً */
  const first={};
@@ -1946,10 +1988,14 @@ function drawPush(){
 function go(id){PANEL=id;location.hash=id;$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='pn-'+id));$$('.nv-i').forEach(b=>b.classList.toggle('on',b.dataset.p===id));$('main').scrollTop=0;
  if(id==='cheat'){localStorage.setItem('byhim_cheat_seen',Date.now());cheatBadge()}if(id==='grade'){localStorage.setItem('byhim_grade_seen',String(Date.now()));gradeBadge()}paint(true)}
 document.addEventListener('click',e=>{const b=e.target.closest('.nv-i');if(b)go(b.dataset.p)});
-function paint(){({home:drawHome,cheat:drawCheat,students:drawStudents,exams:drawExams,grade:drawGrade,lect:drawLect,archive:drawArchive,timer:drawTimer,msg:drawMsg,chat:drawChat,calls:drawCalls,push:drawPush,settings:drawSettings}[PANEL]||(()=>{}))()}
+function paint(){
+ const ae=document.activeElement,aid=ae&&ae.id?ae.id:'',aval=ae&&('value' in ae)?ae.value:null,asel=ae&&('selectionStart' in ae)?ae.selectionStart:null;
+ ({home:drawHome,cheat:drawCheat,students:drawStudents,exams:drawExams,grade:drawGrade,lect:drawLect,archive:drawArchive,timer:drawTimer,msg:drawMsg,chat:drawChat,calls:drawCalls,push:drawPush,settings:drawSettings}[PANEL]||(()=>{}))();
+ if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){try{if(aval!=null&&'value' in el&&el.value!==aval)el.value=aval;el.focus();if(asel!=null&&'setSelectionRange' in el)el.setSelectionRange(asel,asel)}catch(e){}}}
+}
 
 /* ───── الرئيسية ───── */
-function drawHome(){const uids=allUids(),on=uids.filter(u=>D.users[u]&&D.users[u].live&&!D.users[u].kicked),kk=uids.filter(u=>D.users[u]&&D.users[u].kicked),today=Object.values(D.events).filter(e=>Date.now()-e.time<864e5).length,
+function drawHome(){const uids=allUids(),on=uids.filter(u=>pres(u).on&&!D.users[u].kicked),kk=uids.filter(u=>D.users[u]&&D.users[u].kicked),today=Object.values(D.events).filter(e=>Date.now()-e.time<864e5).length,
  hist=uids.flatMap(u=>info(u).hist),avg=hist.length?Math.round(hist.reduce((a,b)=>a+b.score,0)/hist.length):0;
  const st=(ic,bg,c,n,l)=>'<div class="card stat"><span class="ic" style="background:'+bg+';color:'+c+'"><i class="fas fa-'+ic+'"></i></span><div><b>'+n+'</b><small>'+l+'</small></div></div>';
  const top=uids.map(u=>{const i=info(u);return{u,n:i.name,c:i.hist.length,a:i.hist.length?Math.round(i.hist.reduce((x,y)=>x+y.score,0)/i.hist.length):0}}).filter(x=>x.c).sort((a,b)=>b.a-a.a).slice(0,6);
@@ -2001,22 +2047,75 @@ function drawStudents(){const q=($('#sq')||{}).value||'';
  if(!$('#pn-students').dataset.b){$('#pn-students').dataset.b=1;$('#pn-students').innerHTML='<div class="ph"><div><h1>الطلاب</h1><p>الأكواد والبيانات والمتابعة</p></div></div><div class="card"><h3><i class="fas fa-user-plus"></i>إضافة طالب</h3><div class="row"><input class="inp grow" id="nn" placeholder="اسم الطالب بالكامل"><button class="btn m" id="na"><i class="fas fa-plus"></i> إضافة وتوليد كود</button></div></div><div class="card"><div class="row" style="margin-bottom:14px"><input class="inp grow" id="sq" placeholder="ابحث بالاسم أو الكود أو الموبايل..."><span class="pill b" id="scnt"></span></div><div class="scs" id="slist"></div></div>';
   $('#na').onclick=addStudent;$('#nn').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent()});$('#sq').addEventListener('input',drawStudents)}
  const qq=($('#sq').value||'').trim().toLowerCase();
- const list=allUids().filter(u=>{const i=info(u);return!qq||[i.name,i.s.code,i.p.phone,u].some(x=>String(x||'').toLowerCase().includes(qq))}).sort((a,b)=>reqPending(b)-reqPending(a)||(D.users[b]&&D.users[b].live?1:0)-(D.users[a]&&D.users[a].live?1:0));
+ const list=allUids().filter(u=>{const i=info(u);return!qq||[i.name,i.s.code,i.p.phone,u].some(x=>String(x||'').toLowerCase().includes(qq))}).sort((a,b)=>reqPending(b)-reqPending(a)||(pres(b).on?1:0)-(pres(a).on?1:0));
  $('#scnt').textContent=list.length+' طالب';
- $('#slist').innerHTML=list.length?list.map(u=>{const i=info(u),on=i.u.live&&!i.u.kicked,avg=i.hist.length?Math.round(i.hist.reduce((a,b)=>a+b.score,0)/i.hist.length):null,wa=waNum(i.p.phone);
-  return '<article class="sc'+(i.u.kicked?' kk':'')+'"><div class="sc-h">'+avatar(u,52)+'<div style="min-width:0"><b>'+esc(i.name)+'</b><small><span class="dot '+(i.u.kicked?'off':on?'on':'')+'"></span>'+(i.u.kicked?esc(i.u.kicked.reason||'موقوف'):on?'متصل الآن':i.u.lastSeen?'آخر ظهور '+ago(i.u.lastSeen):i.p.phone?'غير متصل':'لسه ما دخلش')+'</small></div></div>'+
+ $('#slist').innerHTML=list.length?list.map(u=>{const i=info(u),L=pres(u),on=L.on,avg=i.hist.length?Math.round(i.hist.reduce((a,b)=>a+b.score,0)/i.hist.length):null,wa=waNum(i.p.phone);
+  return '<article class="sc'+(i.u.kicked?' kk':'')+'"><div class="sc-h">'+avatar(u,52)+'<div style="min-width:0"><b>'+esc(i.name)+'</b><small>'+(i.u.loginMode==='quick'?'<em style="font-style:normal;font-weight:700;color:#2d5bff">تسجيل سريع · </em>':'')+'<span class="dot '+(i.u.kicked?'off':on?'on':'')+'"></span>'+(i.u.kicked?esc(i.u.kicked.reason||'موقوف'):on?'متصل الآن':L.seen?'آخر ظهور '+ago(L.seen):i.p.phone?'غير متصل':'لسه ما دخلش')+'</small></div></div>'+liveChip(L)+
   '<div class="sc-t"><div><small>الصف</small><b>'+esc(i.p.gradeLabel||'—')+'</b></div><div><small>الموبايل</small><b dir="ltr">'+esc(i.p.phone||'—')+'</b></div><div><small>الكود</small><b class="code">'+esc(i.s.code||'—')+'</b></div><div><small>الامتحانات</small><b>'+(i.hist.length?i.hist.length+' · '+avg+'%':'—')+'</b></div></div>'+
-  parentsHTML(i)+reqHTML(u)+'<div class="sc-b"><button class="btn sm g" data-rec="'+esc(u)+'"><i class="fas fa-clock-rotate-left"></i> السجل</button>'+(wa?'<a class="btn sm m" target="_blank" rel="noopener" href="https://wa.me/'+wa+'"><i class="fab fa-whatsapp"></i> واتساب</a>':'')+'<button class="btn sm g" data-ed="'+esc(u)+'"><i class="fas fa-pen"></i> تعديل</button>'+(i.s.code?'<button class="btn sm k" data-cp="'+esc(i.s.code)+'"><i class="fas fa-copy"></i> الكود</button>':'')+'<button class="btn sm g" data-dm="'+esc(u)+'"><i class="fas fa-paper-plane"></i></button>'+(i.u.kicked?'<button class="btn sm a" data-uk="'+esc(u)+'">فك الإيقاف</button>':'<button class="btn sm r" data-kk="'+esc(u)+'"><i class="fas fa-ban"></i> إيقاف</button>')+'<button class="btn sm r" data-del="'+esc(u)+'"><i class="fas fa-trash"></i></button></div></article>'}).join(''):'<div class="empty"><i class="fas fa-users"></i>مفيش طلاب</div>'}
-function parentsHTML(i){const last=i.hist.slice().sort((a,b)=>(+(a.at||a.time||a.date)||0)-(+(b.at||b.time||b.date)||0)).pop();
-const txt=last?'السلام عليكم، نتيجة '+i.name+' في امتحان '+(last.title||last.exam||last.name||'')+': '+last.score+'%':'';
-const rows=[['الأب',i.p.fatherPhone],['الأم',i.p.motherPhone]].map(([t,n])=>{const w=waNum(n);if(!w)return'';const u='https://wa.me/'+w;
-return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin-top:6px;border:1px solid #25d36655;border-radius:14px;background:#25d36612"><span style="flex:1"><small>'+t+'</small><br><b dir="ltr">'+esc(n)+'</b></span><a class="btn sm g" target="_blank" rel="noopener" href="'+u+'"><i class="fab fa-whatsapp"></i> تواصل</a>'+(txt?'<a class="btn sm m" target="_blank" rel="noopener" href="'+u+'?text='+encodeURIComponent(txt)+'">ابعت النتيجة</a>':'')+'</div>'}).join('');
-return rows?'<div style="margin:8px 0">'+rows+'</div>':''}
+  parentsHTML(i,u)+reqHTML(u)+'<div class="sc-b"><button class="btn sm g" data-rec="'+esc(u)+'"><i class="fas fa-clock-rotate-left"></i> السجل</button>'+(wa?'<a class="btn sm m" target="_blank" rel="noopener" href="https://wa.me/'+wa+'"><i class="fab fa-whatsapp"></i> واتساب</a>':'')+'<button class="btn sm g" data-ed="'+esc(u)+'"><i class="fas fa-pen"></i> تعديل</button>'+(i.s.code?'<button class="btn sm k" data-cp="'+esc(i.s.code)+'"><i class="fas fa-copy"></i> الكود</button>':'')+'<button class="btn sm g" data-dm="'+esc(u)+'"><i class="fas fa-paper-plane"></i></button>'+(i.u.kicked?'<button class="btn sm a" data-uk="'+esc(u)+'">فك الإيقاف</button>':'<button class="btn sm r" data-kk="'+esc(u)+'"><i class="fas fa-ban"></i> إيقاف</button>')+'<button class="btn sm r" data-del="'+esc(u)+'"><i class="fas fa-trash"></i></button></div></article>'}).join(''):'<div class="empty"><i class="fas fa-users"></i>مفيش طلاب</div>'}
+
+/* ══ كارت الطالب: نتيجة الطالب + الإرسال لولي الأمر ══════════════════
+   بيقرا من users/<uid>/history (الموجود) وبيكتب users/<uid>/profile/fatherPhone (الموجود)
+   ═════════════════════════════════════════════════════════════════════ */
+let GEDIT='';
+(function(){
+  if(document.getElementById('gcard-css'))return;
+  document.head.insertAdjacentHTML('beforeend','<style id="gcard-css">'+
+    '.gbox{border:1px solid #25d36655;border-radius:18px;background:#25d3660f;padding:10px 12px;display:flex;flex-direction:column;gap:8px}'+
+    '.ghead{display:flex;align-items:center;gap:9px}'+
+    '.gi{width:30px;height:30px;flex:none;border-radius:10px;background:#25d36622;color:#128c4a;display:grid;place-items:center;font-size:14px}'+
+    '.gt{flex:1;min-width:0;display:block}'+
+    '.gt b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+    '.gt small{display:block;font-size:11.5px;color:var(--mu)}'+
+    '.glast{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px 10px;border:1px solid #e6f3ec}'+
+    '.gsend{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:13px;background:#25d366;color:#fff;font-weight:700;font-size:13.5px;text-decoration:none}'+
+    '.grows{display:flex;flex-direction:column}'+
+    '.grw{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid #25d3662e}'+
+    '.gmini{width:30px;height:30px;flex:none;border-radius:10px;background:#25d36622;color:#128c4a;display:grid;place-items:center;text-decoration:none}'+
+    '.gmore{background:none;border:0;padding:2px 0;font:inherit;font-size:11.5px;color:var(--mu);text-align:start;cursor:pointer}'+
+    '.gadd{display:flex;gap:8px;align-items:center}'+
+    '.gempty{font-size:12px;color:var(--mu);line-height:1.7}'+
+    '</style>');
+})();
+
+function gTitle(x){return x.title||x.exam||x.name||x.exId||'امتحان'}
+function gTime(x){return +(x.at||x.time||x.date)||0}
+function gAgo(t){return ago(t).replace('من 1 ','من ')}
+function gDigits(p){return String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'')}
+function parentsHTML(i,uid){
+  const f=String(i.p.fatherPhone||''),m=String(i.p.motherPhone||''),raw=waNum(f)?f:(waNum(m)?m:''),num=waNum(raw);
+  const hist=i.hist.slice().sort((a,b)=>gTime(a)-gTime(b)),last=hist[hist.length-1],edit=GEDIT===uid;
+  const msg=x=>'السلام عليكم، نتيجة '+i.name+' في امتحان «'+gTitle(x)+'»: '+x.score+'%';
+  const link=x=>'https://wa.me/'+num+'?text='+encodeURIComponent(msg(x));
+  if(!num||edit){
+    return '<div class="gbox"><div class="ghead"><span class="gi"><i class="fab fa-whatsapp"></i></span>'+
+      '<span class="gt"><b>نتيجة الطالب</b><small>'+(num?'غيّر رقم ولي الأمر':'ضيف رقم ولي الأمر عشان تبعتهوله')+'</small></span></div>'+
+      '<div class="gadd"><input class="inp grow" id="gp_'+esc(uid)+'" type="tel" dir="ltr" inputmode="numeric" placeholder="01X XXXX XXXX" value="'+esc(raw)+'">'+
+      '<button type="button" class="btn sm m" data-gsave="'+esc(uid)+'">حفظ</button>'+
+      (num?'<button type="button" class="btn sm k" data-gcancel="'+esc(uid)+'">إلغاء</button>':'')+'</div></div>'
+  }
+  let h='<div class="gbox"><div class="ghead"><span class="gi"><i class="fab fa-whatsapp"></i></span>'+
+    '<span class="gt"><b>نتيجة الطالب</b><small>لولي الأمر: <bdi dir="ltr">'+esc(raw)+'</bdi></small></span>'+
+    '<button type="button" class="btn sm k" data-gedit="'+esc(uid)+'">تغيير</button></div>';
+  if(!last)return h+'<div class="gempty">لسه مفيش نتيجة تتبعت.</div></div>';
+  h+='<div class="glast"><span class="gt"><b>'+esc(gTitle(last))+'</b><small>آخر نتيجة · '+gAgo(gTime(last))+'</small></span>'+
+    '<span class="pill '+(last.score>=70?'g':last.score>=50?'a':'r')+'">'+last.score+'%</span></div>'+
+    '<a class="gsend" target="_blank" rel="noopener" href="'+link(last)+'"><i class="fab fa-whatsapp"></i> ابعت النتيجة على واتساب</a>';
+  const more=hist.slice(0,-1).reverse();
+  if(more.length){
+    h+='<div class="grows">'+more.slice(0,5).map(x=>'<div class="grw"><span class="gt"><b>'+esc(gTitle(x))+'</b><small>'+gAgo(gTime(x))+'</small></span>'+
+      '<span class="pill '+(x.score>=70?'g':x.score>=50?'a':'r')+'">'+x.score+'%</span>'+
+      '<a class="gmini" target="_blank" rel="noopener" href="'+link(x)+'" title="ابعت النتيجة على واتساب" aria-label="ابعت النتيجة على واتساب"><i class="fab fa-whatsapp"></i></a></div>').join('')+'</div>';
+    if(more.length>5)h+='<button type="button" class="gmore" data-rec="'+esc(uid)+'">و'+more.length+' نتيجة تانية في السجل ←</button>'
+  }
+  return h+'</div>'
+}
+
 function waNum(p){let d=String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(/^01\d{9}$/.test(d))return'2'+d;if(/^1\d{9}$/.test(d))return'20'+d;return/^201\d{9}$/.test(d)?d:''}
 function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';do{o='';for(let i=0;i<6;i++)o+=c[Math.floor(Math.random()*c.length)]}while(Object.values(D.students).some(s=>s.code===o));return o}
 function addStudent(){const n=$('#nn').value.trim();if(!n)return toast('اكتب اسم الطالب');const uid=n.replace(/[.#$/[\]\s]/g,'_'),code=genCode();if(D.students[uid])return toast('الاسم ده موجود قبل كده');
  ref('students/'+uid).set({name:n,code}).then(()=>{$('#nn').value='';toast('اتضاف · الكود: '+code);tele('طالب جديد: '+n+' — الكود '+code)})}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-cp],[data-ed],[data-kk],[data-uk],[data-del],[data-rec]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',e=>{const gb=e.target.closest('[data-gedit],[data-gcancel],[data-gsave]');if(gb){const gd=gb.dataset;if(gd.gedit){GEDIT=gd.gedit;drawStudents()}else if(gd.gcancel){GEDIT='';drawStudents()}else{const inp=document.getElementById('gp_'+gd.gsave),d2=gDigits(inp?inp.value:'');if(!waNum(d2))return toast('اكتب رقم صحيح (01XXXXXXXXX)');const up={};up['users/'+gd.gsave+'/profile/fatherPhone']=d2;ref('').update(up).then(()=>{GEDIT='';toast('اتحفظ رقم ولي الأمر');drawStudents()}).catch(()=>toast('مش اتحفظ، جرّب تاني'))}return}const t=e.target.closest('[data-cp],[data-ed],[data-kk],[data-uk],[data-del],[data-rec]');if(!t)return;const d=t.dataset;
  if(d.rec)recordDialog(d.rec);
  else if(d.cp)navigator.clipboard.writeText(d.cp).then(()=>toast('اتنسخ: '+d.cp)).catch(()=>prompt('الكود:',d.cp));
  else if(d.ed)editDialog(d.ed);
@@ -2034,11 +2133,12 @@ function purgeStudent(uid,nm){const up={},U=D.users[uid]||{};
  return ref('').update(up)}
 function dialog(html,onSubmit){const d=document.createElement('dialog');d.innerHTML='<form method="dialog">'+html+'</form>';document.body.append(d);d.addEventListener('close',()=>d.remove());$$('[data-x]',d).forEach(b=>b.onclick=()=>d.close());$('form',d).onsubmit=e=>{e.preventDefault();onSubmit(d,Object.fromEntries(new FormData(e.target)))};d.showModal();return d}
 function editDialog(uid){const i=info(uid),f=(k,l,v,t)=>'<label class="f">'+l+'<input class="inp" name="'+k+'" type="'+(t||'text')+'" value="'+esc(v)+'" dir="auto"></label>';
- dialog('<h2>تعديل بيانات الطالب</h2>'+f('name','الاسم',i.name)+(i.s.code!==undefined?f('code','كود الدخول',i.s.code):'')+f('phone','الموبايل',i.p.phone||'','tel')+f('gradeLabel','الصف',i.p.gradeLabel||'')+f('trackName','المسار / الشعبة',i.p.trackName||'')+f('spec','مادة التخصص',i.p.spec||'')+f('bonus','نقاط المكافأة',i.u.bonus_points||0,'number')+'<div class="row" style="margin-top:8px"><button class="btn m grow">حفظ</button><button type="button" class="btn k" data-x>إلغاء</button></div>',(d,v)=>{
+ dialog('<h2>تعديل بيانات الطالب</h2>'+f('name','الاسم',i.name)+(i.s.code!==undefined?f('code','كود الدخول',i.s.code):'')+f('phone','الموبايل',i.p.phone||'','tel')+yrSel(i)+f('gradeLabel','اسم الصف الظاهر في الكارت (اختياري)',i.p.gradeLabel||'')+f('trackName','المسار / الشعبة',i.p.trackName||'')+f('spec','مادة التخصص',i.p.spec||'')+f('bonus','نقاط المكافأة',i.u.bonus_points||0,'number')+'<div class="row" style="margin-top:8px"><button class="btn m grow">حفظ</button><button type="button" class="btn k" data-x>إلغاء</button></div>',(d,v)=>{
   for(const k in v)v[k]=String(v[k]).trim();if(!v.name)return toast('اكتب الاسم');
   if('code' in v){if(!v.code)return toast('اكتب الكود');if(Object.entries(D.students).some(([k,x])=>k!==uid&&x.code===v.code))return toast('الكود مستخدم لطالب تاني')}
   const up={};if(D.students[uid]){up['students/'+uid+'/name']=v.name;if('code' in v)up['students/'+uid+'/code']=v.code}
   up['users/'+uid+'/name']=v.name;up['users/'+uid+'/bonus_points']=Math.max(0,+v.bonus||0);
+  if('yearId' in v&&v.yearId!==String(i.p.yearId||'')){const Y=YEAR(v.yearId);up['users/'+uid+'/profile/yearId']=v.yearId||null;up['users/'+uid+'/profile/system']=Y?Y.sys.id:null;if(Y&&v.gradeLabel===String(i.p.gradeLabel||''))up['users/'+uid+'/profile/gradeLabel']=Y.name}
   ['phone','gradeLabel','trackName','spec'].forEach(k=>{if(v[k]!==String(i.p[k]||'')){up['users/'+uid+'/profile/'+k]=v[k]||null;up['users/'+uid+'/teacher_profile/'+k]=null}});
   ref('').update(up).then(()=>{toast('اتحفظ');d.close()}).catch(er=>toast('فشل: '+er.message))})}
 function dmDialog(uid){dialog('<h2>رسالة إلى '+esc(info(uid).name)+'</h2><label class="f">الرسالة<textarea class="inp" name="t" required></textarea></label><div class="row"><button class="btn grow">إرسال</button><button type="button" class="btn k" data-x>إلغاء</button></div>',(d,v)=>{ref('adm_msg/'+uid).set({text:v.t.trim(),time:Date.now()}).then(()=>{toast('اتبعتت');d.close()})})}
@@ -2744,10 +2844,84 @@ function drawCalls(){const b=$('#pn-calls');if(!b.dataset.b){b.dataset.b=1;b.inn
  const sel=$('#ct'),pv=sel.value;sel.innerHTML='<option value="">— اختار طالب —</option>'+allUids().map(u=>'<option value="'+esc(u)+'">'+esc(info(u).name)+((D.users[u]||{}).live?' (متصل)':'')+'</option>').join('');if(pv)sel.value=pv}
 
 /* ───── الإعدادات ───── */
-function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1;b.innerHTML='<div class="ph"><div><h1>الإعدادات</h1></div></div><div class="card" style="max-width:520px"><h3><i class="fas fa-image"></i>صورتي الشخصية</h3><p style="color:var(--mu);margin-bottom:12px">بتظهر للطلاب في الشات ورسايل المعلم.</p><div class="row"><span id="ov"></span><button class="btn" id="opk">اختيار صورة</button><button class="btn r" id="odl">حذف</button><input type="file" id="of" accept="image/*" hidden></div></div>';
+function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1;b.innerHTML='<div class="ph"><div><h1>الإعدادات</h1></div></div><div class="card" style="max-width:520px"><h3><i class="fas fa-image"></i>صورتي الشخصية</h3><p style="color:var(--mu);margin-bottom:12px">بتظهر للطلاب في الشات ورسايل المعلم.</p><div class="row"><span id="ov"></span><button class="btn" id="opk">اختيار صورة</button><button class="btn r" id="odl">حذف</button><input type="file" id="of" accept="image/*" hidden></div></div><div id="set-auth"></div>';
   $('#opk').onclick=()=>$('#of').click();$('#odl').onclick=()=>ref('owner/photo').remove();
   $('#of').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(url);ref('owner/photo').set(c.toDataURL('image/jpeg',.85)).then(()=>toast('اتحفظت'))};img.onerror=()=>toast('الصورة مش مدعومة');img.src=url}}
- $('#ov').innerHTML=ownerAv(64)}
+ $('#ov').innerHTML=ownerAv(64);drawAuthCards()}
+
+/* ══ إعدادات: طريقة تسجيل الطالب + الكاميرا ══════════════════════════
+   مسارات جديدة بس:
+     settings/studentLogin     {mode:'full'|'quick'}   (جديد)
+     proctor/settings.requireCam  (موجود، نفس اللي في إعدادات المراقبة)
+   ═════════════════════════════════════════════════════════════════════ */
+(function(){
+  if(document.getElementById('authset-css'))return;
+  document.head.insertAdjacentHTML('beforeend','<style id="authset-css">'+
+    '.lmg{display:flex;flex-direction:column;gap:10px}'+
+    '.lmo{display:flex;gap:12px;align-items:flex-start;text-align:start;padding:14px;border-radius:18px;border:2px solid var(--ln);background:var(--card);cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,background .2s,transform .15s}'+
+    '.lmo:active{transform:scale(.99)}'+
+    '.lmo.on{border-color:var(--b);background:#0e6b500f}'+
+    '.lmo-ck{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center;color:transparent;font-size:11px;margin-top:2px;transition:all .2s}'+
+    '.lmo.on .lmo-ck{background:var(--b);border-color:var(--b);color:#fff}'+
+    '.lmo-t b{display:block;font-size:15px}'+
+    '.lmo-t small{display:block;color:var(--mu);font-size:13px;line-height:1.7;margin-top:3px}'+
+    '.camsw{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:600;cursor:pointer;padding:12px 14px;border-radius:16px;border:2px solid var(--ln);background:var(--card)}'+
+    '.camsw input{width:22px;height:22px;accent-color:var(--b);flex:none}'+
+    '.camsw.on{border-color:var(--b);background:#0e6b500f}'+
+    '.authnote{color:var(--mu);font-size:12.5px;line-height:1.8;margin-top:10px}'+
+    '</style>');
+})();
+
+function lmOpt(k,t,d,on){
+  return '<button type="button" class="lmo'+(on?' on':'')+'" data-lm="'+k+'">'+
+    '<span class="lmo-ck"><i class="fas fa-check"></i></span>'+
+    '<span class="lmo-t"><b>'+t+'</b><small>'+d+'</small></span></button>'
+}
+
+function drawAuthCards(){
+  const box=$('#set-auth');
+  if(!box)return;
+  const q=LOGINMODE==='quick',cam=PROCSET.requireCam!==false;
+  box.innerHTML=
+    '<div class="card" style="max-width:520px;margin-top:16px"><h3><i class="fas fa-right-to-bracket"></i>طريقة تسجيل الطالب</h3>'+
+    '<p style="color:var(--mu);margin-bottom:14px">اختار إزاي الطالب يدخل المنصة. الاختيار بيوصل للطلاب على طول.</p>'+
+    '<div class="lmg">'+
+      lmOpt('full','التسجيل الحالي','رقم الموبايل + الكود اللي بتديه للطالب، وبعدها بيانات الصف كاملة',!q)+
+      lmOpt('quick','تسجيل سريع','تلات خانات بس: رقم الطالب، رقم ولي الأمر، والاسم الثلاثي — من غير كود',q)+
+    '</div>'+
+    '<p class="authnote">'+(q?'دلوقتي الطلاب بيسجلوا بالتسجيل السريع. الطالب اللي عنده رقم محفوظ بيدخل برقمه واسمه، والمتصفح بيفتكره بعد كده.':'دلوقتي الطلاب بيدخلوا بالكود زي الأول.')+'</p></div>'+
+    '<div class="card" style="max-width:520px;margin-top:16px"><h3><i class="fas fa-video"></i>الكاميرا في الامتحان</h3>'+
+    '<p style="color:var(--mu);margin-bottom:14px">'+(cam?'دلوقتي الكاميرا شرط: الطالب مش هيبدأ الامتحان غير لما يفتحها.':'دلوقتي الكاميرا مش شرط: الطالب بيدخل الامتحان من غير كاميرا.')+'</p>'+
+    '<label class="camsw'+(cam?' on':'')+'"><input type="checkbox" id="camreq"'+(cam?' checked':'')+'> <span>الكاميرا إجبارية لدخول الامتحان</span></label>'+
+    '<p class="authnote">لو قفلتها، شاشة فحص الأمان هتسمح للطالب يبدأ من غير كاميرا، ومش هيجيلك تنبيه إنها مقفولة.</p></div>';
+  const bs=box.querySelectorAll('[data-lm]');
+  for(let i=0;i<bs.length;i++)bs[i].onclick=function(){
+    const m=this.getAttribute('data-lm');
+    if(m===LOGINMODE)return;
+    ref('settings/studentLogin').update({mode:m,updatedAt:Date.now()})
+      .then(()=>toast(m==='quick'?'التسجيل السريع اتفعّل':'رجعنا للتسجيل الحالي'))
+      .catch(()=>toast('مش اتحفظ، جرّب تاني'))
+  };
+  const cb=$('#camreq',box);
+  if(cb)cb.onchange=function(){
+    const on=this.checked;
+    ref('proctor/settings').update({requireCam:on,updatedAt:Date.now()})
+      .then(()=>toast(on?'الكاميرا بقت إجبارية':'الكاميرا بقت اختيارية'))
+      .catch(()=>toast('مش اتحفظ، جرّب تاني'))
+  };
+}
+
+function yrSel(i){
+  const cur=String(i.p.yearId||'');
+  let o='<option value=""'+(cur?'':' selected')+'>— من غير صف (بيشوف امتحانات «كل الطلاب» بس) —</option>';
+  EDU.forEach(s=>{
+    o+='<optgroup label="'+esc(s.name)+'">';
+    s.years.forEach(y=>{o+='<option value="'+y.id+'"'+(cur===y.id?' selected':'')+'>'+esc(y.name)+'</option>'});
+    o+='</optgroup>'
+  });
+  return '<label class="f">الصف الدراسي (بيحدد الامتحانات اللي توصله)<select class="inp" name="yearId">'+o+'</select></label>'
+}
+
 /* ══════════════════════════════════════════════════════════════════════
    BY-PROCTOR · المراقبة المباشرة — جانب المعلم
    ──────────────────────────────────────────────────────────────────────
@@ -3862,5 +4036,14 @@ var kk = e.target.closest('[data-mpkick]');
 body.dark .hdsec{background:#1b2140;border-color:#2a3563}
 body.dark .hchip{background:#252c55;border-color:#343d70;color:#eef0ff}
 body.dark .hchip small{color:#aab4dc}
+</style>
+<style id="live-css">
+.lvc{display:flex;align-items:center;gap:9px;background:#eefaf4;border:1px solid #c9ecdc;border-radius:14px;padding:8px 11px;font-size:12.5px;color:#0b6b4f;line-height:1.55;min-width:0}
+.lvc .lvd{width:8px;height:8px;flex:none;border-radius:50%;background:#19c39a;box-shadow:0 0 0 3px #19c39a2e;animation:lvcPulse 1.9s ease-in-out infinite}
+.lvc .lvt{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;font-weight:600;line-height:1.45}
+.lvc b{flex:none;background:#fff;border:1px solid #c9ecdc;border-radius:9px;padding:1px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
+@keyframes lvcPulse{0%,100%{box-shadow:0 0 0 3px #19c39a2e}50%{box-shadow:0 0 0 6px #19c39a14}}
+body.dark .lvc{background:#132a24;border-color:#1f4a3c;color:#8fe3c4}
+body.dark .lvc b{background:#0d1f1a;border-color:#1f4a3c;color:#b6f0d8}
 </style>
 </body></html>
