@@ -1806,7 +1806,7 @@ function boot(){
  ref('users').on('value',s=>{D.users=s.val()||{};later();cheatBadge();gradeBadge();reqWatch()});
  ref('lectures').on('value',s=>{D.lect=s.val()||{};if(PANEL==='lect')drawLect();MG&&MG.paint()});
  ref('lect_views').on('value',s=>{D.lviews=s.val()||{};if(PANEL==='lect')drawLect()});
- ref('students').on('value',s=>{D.students=s.val()||{};later()});
+ ref('students').on('value',s=>{D.students=s.val()||{};D.sl=1;later();try{window.BYMonitor&&BYMonitor.draw&&PANEL==='monitor'&&BYMonitor.draw()}catch(e){}});
  ref('messages').limitToLast(150).on('value',s=>{D.msgs=s.val()||{};if(PANEL==='chat')drawChat()});
  db.ref('.info/serverTimeOffset').on('value',s=>{SKEW=+s.val()||0});
  ref('exams_meta').on('value',s=>{D.meta=s.val()||{};D.metaOk=true;migrateIdx();if(PANEL==='exams')drawExams();sweep()});
@@ -2780,6 +2780,7 @@ function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1
   }];
 
   var MAX_AUTO = 6;      /* أقصى عدد كاميرات بتفتح لوحدها في نفس الوقت */
+  var USL = false, ORPH = {};
   var PS = {}, PE = {}, PG = {}, PX = {}, PSN = {}, PUS = {}, SET = {}, PRE = {}, PEX = {};
   var V = {};            /* بث شغال: key -> {pc, stream, auto} */
   var OPEN = {};         /* كروت مفتوحة السجل */
@@ -3126,6 +3127,13 @@ function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1
         '.mnv .mc-ov .mn-cta button.on{background:#d6ff4fdd;color:#0e1a2b}' +
         '.mnv .mc-ov .mn-cta button[data-mpkick]{background:#ff4d3acc;color:#fff}' +
         '.mnv .mn-item.mc .mn-body{background:#fff;padding:10px}' +
+        '@media (min-width:700px){.mnv .mn-list{grid-template-columns:repeat(4,minmax(0,1fr))}}' +
+        '.mnv .mn-item.mc:not(.op) .mc-ov{display:none}' +
+        '.mnv .mn-item.mc:not(.op) .mn-thumb .e{padding:0 8px}' +
+        '.mnv .mn-item.mc.op .mn-thumb{aspect-ratio:4/3}' +
+        '.mnv .mc-ov .mn-cta button{background:#ffffff2b!important;color:#fff!important}' +
+        '.mnv .mc-ov .mn-cta button.on{background:#d6ff4fe6!important;color:#0e1a2b!important}' +
+        '.mnv .mc-ov .mn-cta button[data-mpkick]{background:#ff4d3ad9!important;color:#fff!important}' +
         /* تبسيط الشكل العام */
         '.dock{gap:2px;padding:5px}' +
         '.nv-i{height:48px;min-width:52px}' +
@@ -3178,7 +3186,7 @@ function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1
       if (PANEL === 'monitor') drawMonitor();
     });
     ref('users').on('value', function (s) {
-      PUS = s.val() || {};
+      PUS = s.val() || {}; USL = true;
       if (PANEL === 'monitor') drawMonitor();
       badge();
     });
@@ -3213,13 +3221,25 @@ function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1
     return 'live';
   }
 
+  function gone(u) {
+    if (!USL || !D.sl) return false;
+    return !D.students[u] && (!PUS[u] || !!PUS[u].removed);
+  }
+
+  function orphan(u) {
+    if (ORPH[u]) return;
+    ORPH[u] = 1;
+    var up = {};
+    try { window.BYMonitor.purgePaths(u, up); up['proctor/chat/' + u] = null; ref('').update(up).catch(function () {}) } catch (e) {}
+  }
+
   function sessRows() {
     var out = [];
     Object.keys(PS || {}).forEach(function (ex) {
       var g = PS[ex] || {};
       Object.keys(g).forEach(function (u) {
         var s = g[u] || {};
-        if ((PUS[u] || {}).removed) return;
+        if (gone(u)) { orphan(u); return; }
         out.push({ ex: ex, uid: u, s: s, st: liveState(s), at: +s.lastSeen || +s.startedAt || 0 });
       });
     });
@@ -3248,6 +3268,7 @@ function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1
         });
       });
     });
+    a = a.filter(function (g) { return !gone(g.uid) });
     a.sort(function (x, y) { return y.at - x.at });
     return a;
   }
@@ -3354,6 +3375,7 @@ function drawSettings(){const b=$('#pn-settings');if(!b.dataset.b){b.dataset.b=1
     evs.filter(function (e) { return ALERT[e.type] }).slice(0, 14).forEach(function (e) {
       items.push({ at: +e.at || 0, uid: e.uid, ex: e.ex, txt: lbl(e.type)[0] });
     });
+    items = items.filter(function (it) { return !gone(it.uid) });
     items.sort(function (a, b) { return b.at - a.at });
     items = items.slice(0, 4);
 
