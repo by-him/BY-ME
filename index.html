@@ -2878,10 +2878,17 @@ function lmOpt(k,t,d,on){
     '<span class="lmo-t"><b>'+t+'</b><small>'+d+'</small></span></button>'
 }
 
+function camModeOf(o){o=o||{};return o.camMode==='required'||o.camMode==='optional'||o.camMode==='off'?o.camMode:(o.requireCam===true?'required':'off')}
+function lmOpt2(k,t,d,on){
+  return '<button type="button" class="lmo'+(on?' on':'')+'" data-cm="'+k+'">'+
+    '<span class="lmo-ck"><i class="fas fa-check"></i></span>'+
+    '<span class="lmo-t"><b>'+t+'</b><small>'+d+'</small></span></button>'
+}
+
 function drawAuthCards(){
   const box=$('#set-auth');
   if(!box)return;
-  const q=LOGINMODE==='quick',cam=PROCSET.requireCam===true;
+  const q=LOGINMODE==='quick',cm=camModeOf(PROCSET);
   box.innerHTML=
     '<div class="card" style="max-width:520px;margin-top:16px"><h3><i class="fas fa-right-to-bracket"></i>طريقة تسجيل الطالب</h3>'+
     '<p style="color:var(--mu);margin-bottom:14px">اختار إزاي الطالب يدخل المنصة. الاختيار بيوصل للطلاب على طول.</p>'+
@@ -2891,9 +2898,12 @@ function drawAuthCards(){
     '</div>'+
     '<p class="authnote">'+(q?'دلوقتي الطلاب بيسجلوا بالتسجيل السريع. الطالب اللي عنده رقم محفوظ بيدخل برقمه واسمه، والمتصفح بيفتكره بعد كده.':'دلوقتي الطلاب بيدخلوا بالكود زي الأول.')+'</p></div>'+
     '<div class="card" style="max-width:520px;margin-top:16px"><h3><i class="fas fa-video"></i>الكاميرا في الامتحان</h3>'+
-    '<p style="color:var(--mu);margin-bottom:14px">'+(cam?'دلوقتي الكاميرا شرط: الطالب مش هيبدأ الامتحان غير لما يفتحها.':'دلوقتي الكاميرا مش شرط: الطالب بيدخل الامتحان من غير كاميرا.')+'</p>'+
-    '<label class="camsw'+(cam?' on':'')+'"><input type="checkbox" id="camreq"'+(cam?' checked':'')+'> <span>الكاميرا إجبارية لدخول الامتحان</span></label>'+
-    '<p class="authnote">لو قفلتها، شاشة فحص الأمان هتسمح للطالب يبدأ من غير كاميرا، ومش هيجيلك تنبيه إنها مقفولة.</p></div>';
+    '<p style="color:var(--mu);margin-bottom:14px">اختار وضع الكاميرا. الاختيار بيوصل للطلاب على طول.</p>'+
+    '<div class="lmg">'+
+      lmOpt2('required','إجبارية','الطالب مش هيبدأ الامتحان غير لما يفتح الكاميرا، وتظهر له شاشة فحص الكاميرا وتنبيه «وشك مش ظاهر».',cm==='required')+
+      lmOpt2('optional','اختيارية','شاشة الفحص بتظهر، والطالب يقدر يشغّل الكاميرا لو حب أو يبدأ من غير كاميرا. مفيش تنبيهات وش.',cm==='optional')+
+      lmOpt2('off','مش موجودة','مفيش أي كاميرا خالص: مفيش سؤال إذن، ولا خطوة كاميرا، ولا تنبيهات، ولا مؤشر عند الطالب.',cm==='off')+
+    '</div></div>';
   const bs=box.querySelectorAll('[data-lm]');
   for(let i=0;i<bs.length;i++)bs[i].onclick=function(){
     const m=this.getAttribute('data-lm');
@@ -2902,11 +2912,12 @@ function drawAuthCards(){
       .then(()=>toast(m==='quick'?'التسجيل السريع اتفعّل':'رجعنا للتسجيل الحالي'))
       .catch(()=>toast('مش اتحفظ، جرّب تاني'))
   };
-  const cb=$('#camreq',box);
-  if(cb)cb.onchange=function(){
-    const on=this.checked;
-    ref('proctor/settings').update({requireCam:on,updatedAt:Date.now()})
-      .then(()=>toast(on?'الكاميرا بقت إجبارية':'الكاميرا بقت اختيارية'))
+  const cbs=box.querySelectorAll('[data-cm]');
+  for(let i=0;i<cbs.length;i++)cbs[i].onclick=function(){
+    const m=this.getAttribute('data-cm');
+    if(m===camModeOf(PROCSET))return;
+    ref('proctor/settings').update({camMode:m,requireCam:m==='required',updatedAt:Date.now()})
+      .then(()=>toast(m==='required'?'الكاميرا بقت إجبارية':m==='optional'?'الكاميرا بقت اختيارية':'الكاميرا اتلغت من الامتحان'))
       .catch(()=>toast('مش اتحفظ، جرّب تاني'))
   };
 }
@@ -3605,7 +3616,7 @@ function yrSel(i){
     }).join('') + '</div>' : '<div class="mn-empty">مفيش حد بيمتحن دلوقتي</div>';
 
     var foot = '<details class="mn-set"><summary>إعدادات المراقبة</summary><div>' +
-      '<label class="mp-sw"><input type="checkbox" data-mpset="requireCam"' + (SET.requireCam === true ? ' checked' : '') + '> الكاميرا إجبارية قبل بدء الامتحان</label>' +
+      '<label class="mp-sw">الكاميرا: <select data-mpcam>' + (function () { var cm = camModeOf(SET); return [['required', 'إجبارية'], ['optional', 'اختيارية'], ['off', 'مش موجودة']].map(function (o) { return '<option value="' + o[0] + '"' + (cm === o[0] ? ' selected' : '') + '>' + o[1] + '</option>' }).join('') })() + '</select></label>' +
       '<label class="mp-sw"><input type="checkbox" data-mpset="lockTab"' + (SET.lockTab !== false ? ' checked' : '') + '> طرد فوري لو خرج من الصفحة أو قفل الكاميرا</label>' +
       '</div></details>';
 
@@ -3724,6 +3735,11 @@ var kk = e.target.closest('[data-mpkick]');
   });
 
   document.addEventListener('change', function (e) {
+    var cs = e.target.closest('[data-mpcam]');
+    if (cs) {
+      ref('proctor/settings').update({ camMode: cs.value, requireCam: cs.value === 'required', updatedAt: nowT() }).then(function () { toast('اتحفظ') }).catch(function () { toast('مش اتحفظ، جرّب تاني') });
+      return;
+    }
     var s = e.target.closest('[data-mpset]');
     if (!s) return;
     var k = s.dataset.mpset, up = {};
