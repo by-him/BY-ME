@@ -2881,7 +2881,7 @@ function lmOpt(k,t,d,on){
 function drawAuthCards(){
   const box=$('#set-auth');
   if(!box)return;
-  const q=LOGINMODE==='quick',cam=PROCSET.requireCam!==false;
+  const q=LOGINMODE==='quick',cam=PROCSET.requireCam===true;
   box.innerHTML=
     '<div class="card" style="max-width:520px;margin-top:16px"><h3><i class="fas fa-right-to-bracket"></i>طريقة تسجيل الطالب</h3>'+
     '<p style="color:var(--mu);margin-bottom:14px">اختار إزاي الطالب يدخل المنصة. الاختيار بيوصل للطلاب على طول.</p>'+
@@ -3605,7 +3605,7 @@ function yrSel(i){
     }).join('') + '</div>' : '<div class="mn-empty">مفيش حد بيمتحن دلوقتي</div>';
 
     var foot = '<details class="mn-set"><summary>إعدادات المراقبة</summary><div>' +
-      '<label class="mp-sw"><input type="checkbox" data-mpset="requireCam"' + (SET.requireCam !== false ? ' checked' : '') + '> الكاميرا إجبارية قبل بدء الامتحان</label>' +
+      '<label class="mp-sw"><input type="checkbox" data-mpset="requireCam"' + (SET.requireCam === true ? ' checked' : '') + '> الكاميرا إجبارية قبل بدء الامتحان</label>' +
       '<label class="mp-sw"><input type="checkbox" data-mpset="lockTab"' + (SET.lockTab !== false ? ' checked' : '') + '> طرد فوري لو خرج من الصفحة أو قفل الكاميرا</label>' +
       '</div></details>';
 
