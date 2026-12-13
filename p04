@@ -55,4 +55,4 @@
 +    const id=b.getAttribute('data-xrep');
 +    const ex=(typeof allExams==='function'?allExams():[]).find(x=>x.id===id)||{title:id};
 +    repCss();
-+    dialog(repHtml(id,ex.title||id))
++    dialog(repHtml(id,ex.title||id)
