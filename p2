@@ -1,0 +1,1 @@
+    toast(X.draft?'اتحفظ كمسودة':id?'اتحفظ التعديل':'الامتحان اتنشر'+(X.openMode==='sched'?' ومجدول':'')+(X.notify&&!X.draft?' واتبعت إشعار لـ '+audTargets(au).length+' طالب':''),null,4200);d.close()}catch(e){bt.disabled=false;toast('فشل: '+e.message)}}
