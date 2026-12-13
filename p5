@@ -1,0 +1,47 @@
++        if(xbi&&!$('#xcsv')){
++          const b=document.createElement('button');
++          b.className='btn k';b.id='xcsv';
++          b.innerHTML='<i class="fas fa-file-csv"></i> تصدير الدرجات';
++          xbi.parentNode.insertBefore(b,xbi.nextSibling);
++          b.onclick=e=>{e.preventDefault();csvSave()}
++        }
++      }catch(e){}
++      return r
++    };
++    f.__csv=1;drawExams=f
++  };
++  wrap();
++})();
++
++
++/* ───── كشف الحضور: مين فتح النهاردة، مين امبارح، ومين غايب ───── */
++function attBuckets(){
++  const now=Date.now(),day=864e5;
++  const t0=new Date();t0.setHours(0,0,0,0);
++  const startToday=+t0, startYest=startToday-day;
++  const out={today:[],yest:[],away:[],never:[]};
++  allUids().forEach(u=>{
++    const i=info(u),L=pres(u),seen=+L.seen||0;
++    const row={u,name:i.name,code:(i.s&&i.s.code)||'',on:!!L.on,seen,at:+L.at||0,text:L.text||''};
++    if(!seen){out.never.push(row);return}
++    if(L.on||seen>=startToday)out.today.push(row);
++    else if(seen>=startYest)out.yest.push(row);
++    else if(now-seen>=3*day)out.away.push(row);
++    else out.yest.push(row)
++  });
++  out.today.sort((a,b)=>(b.on?1:0)-(a.on?1:0)||b.seen-a.seen);
++  out.yest.sort((a,b)=>b.seen-a.seen);
++  out.away.sort((a,b)=>a.seen-b.seen);
++  return out
++}
++function drawAtt(){
++  const b=$('#pn-att');if(!b)return;
++  if(!b.dataset.b){
++    b.dataset.b=1;
++    b.innerHTML='<div class="ph"><div><h1>الحضور</h1><p>مين دخل النهاردة، مين بقاله يومين، ومين غاب ٣ أيام أو أكتر</p></div></div><div id="at-sum" class="card" style="padding:12px 14px;font-size:12px;color:var(--mu);margin-bottom:10px"></div><div id="at-body"></div>'
++  }
++  const d=attBuckets();
++  $('#at-sum').innerHTML='<b style="color:var(--tx)">'+d.today.length+'</b> دخلوا النهاردة · <b style="color:var(--tx)">'+d.yest.length+'</b> امبارح · <b style="color:#c0392b">'+d.away.length+'</b> غايبين ٣ أيام أو أكتر'+(d.never.length?' · '+d.never.length+' عمرهم ما دخلوا':'');
++  const sec=(title,list,tone)=>'<details class="xc" '+(list.length&&tone==='r'?'open':'')+' style="--g1:'+(tone==='r'?'#ff6a55':tone==='g'?'#19c39a':'#8c95aa')+'"><summary><b>'+title+'</b><span class="pill '+(tone==='r'?'b':tone==='g'?'g':'')+'" style="margin-inline-start:auto">'+list.length+'</span></summary>'+
++    (list.length?'<div style="padding:4px 12px 10px">'+list.map(r=>'<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--ln)">'+
++      '<b style="flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.name)+'</b>'+
