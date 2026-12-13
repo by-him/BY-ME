@@ -4324,7 +4324,7 @@ var kk = e.target.closest('[data-mpkick]');
 
   /* ───────────── تبسيط التنقل: بس اللي المعلم محتاجه وقت الامتحان ───────────── */
   function trimDock() {
-    var KEEP = { home: 1, monitor: 1, students: 1, exams: 1, grade: 1, chat: 1, calls: 1, push: 1, settings: 1 };
+    var KEEP = { home: 1, monitor: 1, students: 1, exams: 1, grade: 1, chat: 1, calls: 1, push: 1, settings: 1, cheat: 1, lect: 1, archive: 1, timer: 1, msg: 1 };
     var items = document.querySelectorAll('.dock .nv-i');
     Array.prototype.forEach.call(items, function (b) {
       if (!KEEP[b.dataset.p]) b.remove();
@@ -4333,11 +4333,14 @@ var kk = e.target.closest('[data-mpkick]');
   }
 
   /* ───────────── تنقل مبسّط: 4 تبويبات + «المزيد» ───────────── */
-  var MORE_IDS = { grade: 1, chat: 1, calls: 1, push: 1, settings: 1, map: 1, flags: 1, att: 1 };
+  var MORE_IDS = { grade: 1, chat: 1, calls: 1, push: 1, settings: 1, map: 1, flags: 1, att: 1, cheat: 1, lect: 1, archive: 1, timer: 1, msg: 1 };
   var MORE_GROUPS = [
     ['الطلاب', ['map', 'att']],
     ['الشغل اليومي', ['grade']],
-    ['التواصل', ['chat', 'calls', 'push']],
+    ['الامتحانات', ['timer', 'archive']],
+    ['المحتوى', ['lect']],
+    ['المراقبة', ['cheat']],
+    ['التواصل', ['chat', 'calls', 'push', 'msg']],
     ['النظام', ['settings', 'flags']]
   ];
   function tidyNav() {
@@ -4457,5 +4460,119 @@ body.dark .hchip small{color:#aab4dc}
 body.dark .lvc{background:#132a24;border-color:#1f4a3c;color:#8fe3c4}
 body.dark .lvc b{background:#0d1f1a;border-color:#1f4a3c;color:#b6f0d8}
 </style>
+
+<script>
+/* ───── موضع الريفريش: كل تاب بيرجع لمكانه ───── */
+(function(){
+  var KEY='byhim_scroll', MAP={};
+  try{ MAP=JSON.parse(sessionStorage.getItem(KEY)||'{}')||{} }catch(e){ MAP={} }
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual' }catch(e){}
+  function mainEl(){ return document.querySelector('main') }
+  function curTab(){ return (location.hash||'').slice(1)||'home' }
+  function save(t){
+    var m=mainEl(); if(!m)return;
+    MAP[t||curTab()]=Math.round(m.scrollTop||0);
+    try{ sessionStorage.setItem(KEY,JSON.stringify(MAP)) }catch(e){}
+  }
+  var tick=false;
+  function soon(){ if(tick)return; tick=true; setTimeout(function(){ tick=false; save() },150) }
+  (function(){
+    var m=mainEl();
+    if(m) m.addEventListener('scroll',soon,{passive:true});
+    else document.addEventListener('DOMContentLoaded',function(){ var mm=mainEl(); if(mm) mm.addEventListener('scroll',soon,{passive:true}) });
+  })();
+  window.addEventListener('pagehide',function(){ save() });
+  window.addEventListener('beforeunload',function(){ save() });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.nv-i'); if(!b)return;
+    save((typeof PANEL!=='undefined')?PANEL:curTab());
+  },true);
+  function apply(id){
+    var y=MAP[id]||0, m=mainEl(); if(!m)return;
+    var n=0;
+    function put(){
+      var mm=mainEl(); if(!mm)return;
+      mm.scrollTop=y;
+      if(y>0&&Math.abs(mm.scrollTop-y)>2&&n<12){ n++; setTimeout(put,80) }
+    }
+    put();
+    var pane=document.getElementById('pn-'+id);
+    if(pane&&y>0){
+      var done=false;
+      try{
+        var mo=new MutationObserver(function(){
+          if(done)return; done=true;
+          try{ mo.disconnect() }catch(e){}
+          setTimeout(put,40)
+        });
+        mo.observe(pane,{childList:true,subtree:true});
+        setTimeout(function(){ if(!done){ done=true; try{ mo.disconnect() }catch(e){} } },5000)
+      }catch(e){}
+    }
+  }
+  try{
+    var obs=new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var t=muts[i].target;
+        if(t.classList&&t.classList.contains('pn')&&t.classList.contains('on')) apply(t.id.replace(/^pn-/,''));
+      }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.pn'),function(pp){
+      try{ obs.observe(pp,{attributes:true,attributeFilter:['class']}) }catch(e){}
+    });
+  }catch(e){}
+  function boot(){ apply(curTab()) }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else setTimeout(boot,0);
+  setTimeout(boot,300);
+})();
+
+/* ───── تليجرام: نفس المفتاح في الإعدادات وفي مراقبة الغش ───── */
+(function(){
+  function txt(){ return 'تليجرام: '+(TG.on?'شغال':'مقفول') }
+  function paintBtn(b){
+    if(!b)return;
+    b.className='btn sm '+(TG.on?'m':'k');
+    b.textContent=txt();
+    var i=document.createElement('i');
+    i.className='fas fa-paper-plane';
+    b.insertBefore(i,b.firstChild);
+    b.insertBefore(document.createTextNode(' '),i.nextSibling);
+  }
+  function flip(){
+    TG.on=!TG.on; tgSave();
+    try{ toast(TG.on?'تليجرام شغال: رسالة واحدة كل دقيقتين بأهم التنبيهات':'تليجرام اتقفّل، التنبيهات هتظهر هنا بس') }catch(e){}
+    paintBtn(document.getElementById('tgt')); paintBtn(document.getElementById('tgt2'));
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('#tgt,#tgt2'); if(!b)return;
+    e.preventDefault(); e.stopPropagation(); flip();
+  },true);
+  function ensure(){
+    var p=document.getElementById('pn-settings'); if(!p)return;
+    var ex=document.getElementById('tgt2');
+    if(ex){ if(ex.textContent.trim()!==txt()) paintBtn(ex); return }
+    var auth=document.getElementById('set-auth'); if(!auth)return;
+    var card=document.createElement('div');
+    card.className='card'; card.style.maxWidth='520px'; card.id='tg-card';
+    var h3=document.createElement('h3');
+    var ic=document.createElement('i'); ic.className='fas fa-paper-plane'; h3.appendChild(ic);
+    h3.appendChild(document.createTextNode('تنبيهات تليجرام'));
+    var pp=document.createElement('p');
+    pp.style.cssText='color:var(--mu);margin-bottom:12px';
+    pp.textContent='لما طالب يخرج من الامتحان أو يتطرد، التنبيه يوصلك على تليجرام. نفس المفتاح اللي في مراقبة الغش.';
+    var row=document.createElement('div'); row.className='row';
+    var btn=document.createElement('button'); btn.type='button'; btn.id='tgt2';
+    row.appendChild(btn);
+    card.appendChild(h3); card.appendChild(pp); card.appendChild(row);
+    paintBtn(btn);
+    if(auth.parentNode) auth.parentNode.insertBefore(card,auth.nextSibling); else p.appendChild(card);
+  }
+  var p=document.getElementById('pn-settings');
+  if(p){ try{ new MutationObserver(ensure).observe(p,{childList:true}) }catch(e){} }
+  ensure();
+})();
+
+</script>
 </body></html>
 
