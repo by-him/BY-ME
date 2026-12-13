@@ -1,0 +1,24 @@
++    var auth=document.getElementById('set-auth'); if(!auth)return;
++    var card=document.createElement('div');
++    card.className='card'; card.style.maxWidth='520px'; card.id='tg-card';
++    var h3=document.createElement('h3');
++    var ic=document.createElement('i'); ic.className='fas fa-paper-plane'; h3.appendChild(ic);
++    h3.appendChild(document.createTextNode('تنبيهات تليجرام'));
++    var pp=document.createElement('p');
++    pp.style.cssText='color:var(--mu);margin-bottom:12px';
++    pp.textContent='لما طالب يخرج من الامتحان أو يتطرد، التنبيه يوصلك على تليجرام. نفس المفتاح اللي في مراقبة الغش.';
++    var row=document.createElement('div'); row.className='row';
++    var btn=document.createElement('button'); btn.type='button'; btn.id='tgt2';
++    row.appendChild(btn);
++    card.appendChild(h3); card.appendChild(pp); card.appendChild(row);
++    paintBtn(btn);
++    if(auth.parentNode) auth.parentNode.insertBefore(card,auth.nextSibling); else p.appendChild(card);
++  }
++  var p=document.getElementById('pn-settings');
++  if(p){ try{ new MutationObserver(ensure).observe(p,{childList:true}) }catch(e){} }
++  ensure();
++})();
++
++</script>
+ </body></html>
+ 
