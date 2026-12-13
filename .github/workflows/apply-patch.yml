@@ -1,0 +1,25 @@
+name: apply-patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: rebuild and apply the patch
+        run: |
+          set -e
+          for f in $(ls -1 p[0-9][0-9] | sort); do head -c -1 "$f"; done > index.patch
+          printf '\n' >> index.patch
+          wc -c index.patch
+          echo "e8480b635ed40d673c7b0c713a72ab09f29c4d78a0cdc8cdde51f8de81261ca1  index.patch" | sha256sum -c -
+          patch -p1 < index.patch
+          wc -c index.html
+          test "$(wc -c < index.html)" = "419093"
+          git config user.name "patch-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html
+          git commit -m "class map, exam report, student feature switches"
+          git push
