@@ -1,6 +1,6 @@
---- base.html	2026-12-13 20:13:25.679708708 +0200
-+++ new.html	2026-12-13 20:13:25.685916815 +0200
-@@ -2753,10 +2753,10 @@
+--- live.html	2026-12-13 20:14:28.995708708 +0200
++++ hard.html	2026-12-13 20:14:29.000915747 +0200
+@@ -2753,12 +2753,12 @@
    const bt=$d('#wzn');bt.disabled=true;
    const key=X.id||'x_'+Date.now().toString(36),qs=okQs().map(q=>{if(q.t==='fill'){const nb=nbOf(q);return{t:'fill',q:q.q.trim(),nb,ks:Array.from({length:nb},(_,j)=>String((q.ks||[])[j]||'').trim()),pts:Math.min(100,Math.max(1,+q.pts||1)),h:q.h||undefined,ins:q.ins||undefined}}if(q.t==='tf')return{t:'tf',q:q.q.trim(),k:q.k==='T'||q.k==='F'?q.k:'',mj:String(q.mj||'').trim(),pts:Math.min(100,Math.max(1,+q.pts||1)),h:q.h||undefined,ins:q.ins||undefined};if(q.t==='essay')return{t:'essay',q:q.q.trim(),pts:Math.min(100,Math.max(1,+q.pts||1)),h:q.h||undefined,ins:q.ins||undefined};const os=[],map={};q.os.forEach((o,j)=>{if(o.trim()){map[j]=os.length;os.push(o.trim())}});return{t:'mcq',q:q.q.trim(),os,a:map[q.a]||0,pts:Math.min(100,Math.max(1,+q.pts||1)),h:q.h||undefined,ins:q.ins||undefined}});
    const kind=X.builtin?'mcq':(qs.every(q=>q.t==='essay')?'essay':qs.every(q=>q.t==='mcq')?'mcq':'mixed');
@@ -10,4 +10,4 @@
    up['exams_meta/'+key]={open:pm.open===false&&id?false:true,minutes:mn>0?Math.min(300,mn):null,lessons:les.length?les:null,theme:[X.c1,X.c2],icon:X.icon||null,desc:X.desc.trim()||null,opensAt:oa,closesAt:ca,autoDelete:X.autoDelete,audience:au.audience,audTracks:au.audTracks,kind,layout:X.layout,shuffle:X.shuffle,draft:X.draft?true:null,heads:X.heads.length?X.heads:null,ins:X.insL.length?X.insL:null,style:X.style==='card'?'card':null,removed:null,updatedAt:Date.now()};
 +  up['challenge/exams/'+key]=X.challenge?{on:true,at:Date.now()}:null;
    try{await ref('').update(up);
-    if(X.notify&&!X.draft){const text=(X.msgEdited?X.msg:autoMsg()).trim(),tg=audTargets(au),nu={};tg.forEach(u=>nu['adm_msg/'+u]={text,time:Date.now()});if(text&&tg.length)await ref('').update(nu);if(text&&tg.length)pushAuto({type:'exam',title:(id?'تعديل في امتحان':'امتحان جديد')+' 📝',body:text,uids:tg,page:'home',dedupe:'exam:'+key+':'+Math.floor(Date.now()/60000),audLabel:audText(au)})}
+-   if(X.notify&&!X.draft){const text=(X.msgEdited?X.msg:autoMsg()).trim(),tg=audTargets(au),nu={};tg.forEach(u=>nu['adm_msg/'+u]={text,time:Date.now()});if(text&&tg.length)await ref('').update(nu);if(text&&tg.length)pushAuto({type:'exam',title:(id?'تعديل في امتحان':'امتحان جديد')+' 📝',body:text,uids:tg,page:'home',dedupe:'exam:'+key+':'+Math.floor(Date.now()/60000),audLabel:audText(au)})}
