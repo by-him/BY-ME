@@ -1,3 +1,4 @@
+)
 +  },true);
 +})();
 +
@@ -33,4 +34,4 @@
 +      '<button class="fl-t" data-flk="'+r.k+'" data-flg="'+r.g+'" data-flv="'+(r.on?'1':'0')+'"'+(r.soon?' disabled':'')+
 +      ' style="flex:none;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;position:relative;background:'+(r.on?'#19c39a':'#c9d0e0')+';opacity:'+(r.soon?'.45':'1')+'">'+
 +      '<span style="position:absolute;top:3px;'+(r.on?'left:25px':'left:3px')+';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003"></span></button></div>').join('');
-+    b.querySelectorAll('[data-flk]').forEach(btn=>{
++    b.querySelectorAll('[data-flk]').forEach(btn=>
