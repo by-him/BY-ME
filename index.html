@@ -1831,6 +1831,46 @@ const COLS=[['#2d5bff','#8a5cff'],['#19c39a','#0b7d63'],['#ff6a55','#c23a28'],['
 function hue(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]}
 function avatar(uid,size){if(uid==='teacher'||uid==='OMAR'&&false){return ownerAv(size)}const i=info(uid),c=hue(uid);return '<span class="av" style="--s:'+(size||40)+'px;--a:'+c[0]+';--b2:'+c[1]+'">'+(i.photo?'<img alt="" src="'+esc(i.photo)+'">':esc((i.name||'?').charAt(0)))+'</span>'}
 function ownerAv(size){const p=D.owner&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(D.owner.photo||'')?D.owner.photo:'';return '<span class="av" style="--s:'+(size||40)+'px;--a:#ffcd5a;--b2:#f29a1f">'+(p?'<img alt="" src="'+p+'">':'<i class="fas fa-chalkboard-user"></i>')+'</span>'}
+/* ───── أي شيت في اللوحة: ضغطة على الخلفية أو زرار الرجوع بتقفله ─────
+   كان الشيت بيتقفل من زرار ✕ بس، وضغطة برّه أو زرار الرجوع في الموبايل
+   مابيعملوش حاجة. الشيم ده بيضيف الاتنين من غير ما يلمس منطق أي شيت. */
+(function () {
+  if (window.__bdClose) return;
+  window.__bdClose = 1;
+  var stack = [], selfPop = 0;
+  function opened(d) {
+    if (stack.indexOf(d) >= 0) return;
+    stack.push(d);
+    try { history.pushState({ bd: 1 }, '') } catch (e) { }
+  }
+  function closed(d) {
+    var i = stack.indexOf(d);
+    if (i < 0) return;
+    stack.splice(i, 1);
+    selfPop++;
+    try { history.back() } catch (e) { selfPop-- }
+  }
+  try {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        var d = m.target;
+        if (!d || d.tagName !== 'DIALOG') return;
+        if (d.open) opened(d); else closed(d);
+      });
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  } catch (e) { }
+  addEventListener('popstate', function (e) {
+    if (selfPop) { selfPop--; return }
+    if (e.state && e.state.bd) return;
+    var d = stack.pop();
+    if (d && d.open) { try { d.close() } catch (er) { } }
+  });
+  document.addEventListener('click', function (e) {
+    var d = e.target.closest && e.target.closest('dialog');
+    if (d && e.target === d) { try { d.close() } catch (er) { } }
+  }, true);
+})();
+
 /* لازم يتعرّفوا لمحرك المكالمات */
 window.OWNER=D.owner;window.isOwner=id=>id==='teacher';window.avatarData=id=>({c:hue(id)});window.avatarHTML=(id,s)=>id==='teacher'?ownerAv(s):avatar(id,s);
 
