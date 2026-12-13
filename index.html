@@ -1190,8 +1190,8 @@ dialog.ld footer .btn{white-space:nowrap}
 <div id="app" class="hide">
 <header class="top"><div class="brand"><i>B</i><div><b>BY HIM</b><small>لوحة المعلم</small></div></div><div class="me"><div><b>المعلم</b><small>متصل</small></div><span id="meav"></span><button id="out" aria-label="خروج"><i class="fas fa-right-from-bracket"></i></button></div></header>
 <main>
-<section class="pn on" id="pn-home"></section><section class="pn" id="pn-cheat"></section><section class="pn" id="pn-students"></section><section class="pn" id="pn-exams"></section><section class="pn" id="pn-grade"></section><section class="pn" id="pn-lect"></section><section class="pn" id="pn-archive"></section><section class="pn" id="pn-timer"></section><section class="pn" id="pn-msg"></section><section class="pn" id="pn-chat"></section><section class="pn" id="pn-calls"></section><section class="pn" id="pn-push"></section><section class="pn" id="pn-settings"></section>
-</main><nav class="dock" aria-label="التنقل"><button class="nv-i on" data-p="home"><i class="fas fa-house"></i><span>الرئيسية</span></button><button class="nv-i" data-p="cheat"><i class="fas fa-user-secret"></i><span>مراقبة الغش</span><em class="bd" id="bd-cheat" style="font-style:normal"></em></button><button class="nv-i" data-p="students"><i class="fas fa-users"></i><span>الطلاب</span><em class="bd" id="bd-req" style="font-style:normal"></em></button><button class="nv-i" data-p="exams"><i class="fas fa-file-pen"></i><span>الامتحانات</span></button><button class="nv-i" data-p="grade"><i class="fas fa-marker"></i><span>التصحيح</span><b class="bd" id="bd-grade"></b></button><button class="nv-i" data-p="lect"><i class="fas fa-circle-play"></i><span>المحاضرات</span></button><button class="nv-i" data-p="archive"><i class="fas fa-box-archive"></i><span>أرشيف الامتحانات</span></button><button class="nv-i" data-p="timer"><i class="fas fa-hourglass-half"></i><span>مؤقت الامتحان</span></button><button class="nv-i" data-p="msg"><i class="fas fa-bullhorn"></i><span>رسائل وإعلانات</span></button><button class="nv-i" data-p="chat"><i class="fas fa-comments"></i><span>الشات</span></button><button class="nv-i" data-p="calls"><i class="fas fa-phone"></i><span>المكالمات</span></button><button class="nv-i" data-p="push"><i class="fas fa-bell"></i><span>الإشعارات</span></button><button class="nv-i" data-p="settings"><i class="fas fa-gear"></i><span>الإعدادات</span></button></nav></div>
+<section class="pn on" id="pn-home"></section><section class="pn" id="pn-cheat"></section><section class="pn" id="pn-students"></section><section class="pn" id="pn-map"></section><section class="pn" id="pn-exams"></section><section class="pn" id="pn-grade"></section><section class="pn" id="pn-lect"></section><section class="pn" id="pn-archive"></section><section class="pn" id="pn-timer"></section><section class="pn" id="pn-msg"></section><section class="pn" id="pn-chat"></section><section class="pn" id="pn-calls"></section><section class="pn" id="pn-push"></section><section class="pn" id="pn-flags"></section><section class="pn" id="pn-settings"></section>
+</main><nav class="dock" aria-label="التنقل"><button class="nv-i on" data-p="home"><i class="fas fa-house"></i><span>الرئيسية</span></button><button class="nv-i" data-p="cheat"><i class="fas fa-user-secret"></i><span>مراقبة الغش</span><em class="bd" id="bd-cheat" style="font-style:normal"></em></button><button class="nv-i" data-p="students"><i class="fas fa-users"></i><span>الطلاب</span><em class="bd" id="bd-req" style="font-style:normal"></em></button><button class="nv-i" data-p="map"><i class="fas fa-table-cells"></i><span>خريطة الفصل</span></button><button class="nv-i" data-p="exams"><i class="fas fa-file-pen"></i><span>الامتحانات</span></button><button class="nv-i" data-p="grade"><i class="fas fa-marker"></i><span>التصحيح</span><b class="bd" id="bd-grade"></b></button><button class="nv-i" data-p="lect"><i class="fas fa-circle-play"></i><span>المحاضرات</span></button><button class="nv-i" data-p="archive"><i class="fas fa-box-archive"></i><span>أرشيف الامتحانات</span></button><button class="nv-i" data-p="timer"><i class="fas fa-hourglass-half"></i><span>مؤقت الامتحان</span></button><button class="nv-i" data-p="msg"><i class="fas fa-bullhorn"></i><span>رسائل وإعلانات</span></button><button class="nv-i" data-p="chat"><i class="fas fa-comments"></i><span>الشات</span></button><button class="nv-i" data-p="calls"><i class="fas fa-phone"></i><span>المكالمات</span></button><button class="nv-i" data-p="push"><i class="fas fa-bell"></i><span>الإشعارات</span></button><button class="nv-i" data-p="flags"><i class="fas fa-toggle-on"></i><span>مفاتيح الطلاب</span></button><button class="nv-i" data-p="settings"><i class="fas fa-gear"></i><span>الإعدادات</span></button></nav></div>
 <div id="toasts" aria-live="polite"></div>
 
 <script id="callkit-js">
@@ -1998,8 +1998,199 @@ function go(id){PANEL=id;location.hash=id;$$('.pn').forEach(p=>p.classList.toggl
 document.addEventListener('click',e=>{const b=e.target.closest('.nv-i');if(b)go(b.dataset.p)});
 function paint(){
  const ae=document.activeElement,aid=ae&&ae.id?ae.id:'',aval=ae&&('value' in ae)?ae.value:null,asel=ae&&('selectionStart' in ae)?ae.selectionStart:null;
- ({home:drawHome,cheat:drawCheat,students:drawStudents,exams:drawExams,grade:drawGrade,lect:drawLect,archive:drawArchive,timer:drawTimer,msg:drawMsg,chat:drawChat,calls:drawCalls,push:drawPush,settings:drawSettings}[PANEL]||(()=>{}))();
+ ({home:drawHome,cheat:drawCheat,students:drawStudents,map:drawMap,exams:drawExams,grade:drawGrade,lect:drawLect,archive:drawArchive,timer:drawTimer,msg:drawMsg,chat:drawChat,calls:drawCalls,push:drawPush,settings:drawSettings,flags:drawFlags}[PANEL]||(()=>{}))();
  if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){try{if(aval!=null&&'value' in el&&el.value!==aval)el.value=aval;el.focus();if(asel!=null&&'setSelectionRange' in el)el.setSelectionRange(asel,asel)}catch(e){}}}
+}
+
+
+/* ───── خريطة الفصل: طلاب × امتحانات، كل خلية بلون درجتها ───── */
+function mapScore(h){const v=+h.score;return isFinite(v)?v:null}
+function mapData(){
+  const uids=allUids(),exams=[],seen={},rows=[];
+  uids.forEach(u=>info(u).hist.forEach(h=>{const k=String(h.exId||gTitle(h));if(!seen[k]){seen[k]=1;exams.push({k,t:gTitle(h)})}}));
+  exams.sort((a,b)=>a.t.localeCompare(b.t,'ar'));
+  uids.forEach(u=>{
+    const i=info(u),cells={},best={};
+    i.hist.forEach(h=>{const k=String(h.exId||gTitle(h)),v=mapScore(h);if(v==null)return;if(best[k]==null||v>best[k])best[k]=v});
+    const vals=Object.values(best);
+    rows.push({u,name:i.name,best,cells:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,n:vals.length});
+  });
+  rows.sort((a,b)=>(b.cells==null?-1:b.cells)-(a.cells==null?-1:a.cells));
+  return {exams,rows}
+}
+function mapTone(v){return v==null?'':v>=85?'g':v>=60?'m':'b'}
+function drawMap(){
+  const host=$('#pn-map');
+  if(!host) return;
+  if(!$('#map-css')){
+    document.head.insertAdjacentHTML('beforeend','<style id="map-css">'+
+      '.mp-wrap{overflow:auto;border-radius:16px;border:1px solid var(--ln);background:var(--bg2)}'+
+      '.mp{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:12px}'+
+      '.mp th,.mp td{padding:7px 9px;white-space:nowrap;border-bottom:1px solid var(--ln)}'+
+      '.mp thead th{position:sticky;top:0;background:var(--bg2);font-weight:700;color:var(--mu);font-size:11px;text-align:center;z-index:2}'+
+      '.mp tbody th{position:sticky;inset-inline-start:0;background:var(--bg2);text-align:start;font-weight:700;z-index:1;max-width:190px;overflow:hidden;text-overflow:ellipsis}'+
+      '.mp td{text-align:center;font-variant-numeric:tabular-nums;font-weight:700}'+
+      '.mp td.g{background:#19c39a22;color:#0b8a69}.mp td.m{background:#ffb84d22;color:#a26a00}.mp td.b{background:#ff6a5522;color:#c0392b}'+
+      '.mp td.n{color:var(--mu);font-weight:600}'+
+      '.mp tr:hover td,.mp tr:hover th{background:var(--bg3)}'+
+      '.mp .avg{font-weight:800}'+
+      '</style>');
+  }
+  const d=mapData();
+  if(!d.rows.length||!d.exams.length){
+    host.innerHTML='<div class="ph"><div><h1>خريطة الفصل</h1><p>كل طالب وكل امتحان في شاشة واحدة</p></div></div><div class="card" style="padding:22px;text-align:center;color:var(--mu)">مفيش نتايج لسه. أول ما الطلاب يخلصوا امتحانات، الخريطة هتتظبط لوحدها.</div>';
+    return
+  }
+  const head='<tr><th>الطالب</th>'+d.exams.map(e=>'<th title="'+esc(e.t)+'">'+esc(e.t.length>14?e.t.slice(0,14)+'…':e.t)+'</th>').join('')+'<th>المتوسط</th></tr>';
+  const body=d.rows.map(r=>'<tr><th title="'+esc(r.name)+'">'+esc(r.name)+'</th>'+
+    d.exams.map(e=>{const v=r.best[e.k];return v==null?'<td class="n">—</td>':'<td class="'+mapTone(v)+'">'+Math.round(v)+'</td>'}).join('')+
+    '<td class="avg">'+(r.cells==null?'—':Math.round(r.cells)+'%')+'</td></tr>').join('');
+  const pass=d.rows.filter(r=>r.cells!=null&&r.cells>=60).length;
+  host.innerHTML='<div class="ph"><div><h1>خريطة الفصل</h1><p>'+d.rows.length+' طالب · '+d.exams.length+' امتحان · '+pass+' فوق 60%</p></div></div>'+
+    '<div class="card" style="padding:0;overflow:hidden"><div class="mp-wrap"><table class="mp"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+}
+
+
+/* ───── تقرير الامتحان: توزيع الدرجات وأصعب الأسئلة ───── */
+function repData(id){
+  const rows=examRows(id),n=rows.length;
+  const avg=n?Math.round(rows.reduce((a,b)=>a+b.sc,0)/n):0;
+  const pass=rows.filter(r=>r.sc>=60).length;
+  const buckets=[0,0,0,0,0];
+  rows.forEach(r=>{buckets[Math.min(4,Math.max(0,Math.floor((+r.sc||0)/20)))]++});
+  const qmap={};
+  const qkey=(o,os)=>{const txt=String(o||'').replace(/\s+/g,' ').trim();if(!txt)return '';
+    const op=Array.isArray(os)?os.map(x=>String(x).trim()).sort().join('|'):'';
+    return txt.length+'#'+txt+'#'+op};
+  rows.forEach(r=>{
+    const h=r.h||{};
+    if(Array.isArray(h.rev))h.rev.forEach(q=>{
+      const key=qkey(q.q,q.os);if(!key)return;
+      const e=qmap[key]||(qmap[key]={q:String(q.q||'').replace(/\s+/g,' ').trim(),w:0,t:0,raw:0});e.t++;
+      if(q.g!=null&&q.pts&&+q.g<+q.pts)e.w++
+    });
+    else if(Array.isArray(h.wrong))h.wrong.forEach(x=>{
+      const key=qkey(x.q);if(!key)return;
+      const e=qmap[key]||(qmap[key]={q:String(x.q||'').replace(/\s+/g,' ').trim(),w:0,t:0,raw:0});e.raw++
+    });
+  });
+  const hard=Object.values(qmap).filter(x=>x.t>=2||x.raw>=1)
+    .sort((a,b)=>((b.t>=2?b.w/b.t:-1)-(a.t>=2?a.w/a.t:-1))||(b.raw||0)-(a.raw||0)||b.t-a.t).slice(0,3);
+  return {n,avg,pass,buckets,hard,rows}
+}
+function repHtml(id,title){
+  const d=repData(id),lbl=['0–19','20–39','40–59','60–79','80–100'];
+  const max=Math.max(1,...d.buckets);
+  const bars=d.buckets.map((c,i)=>'<div class="rpb"><small>'+lbl[i]+'</small><u><i style="width:'+Math.round(c/max*100)+'%"></i></u><b>'+c+'</b></div>').join('');
+  const hard=d.hard.length?d.hard.map((x,i)=>{
+    const sub=x.t>=2?('غلطها '+x.w+' من '+x.t+' ('+Math.round(x.w/x.t*100)+'%)'):('اتسجلت غلط '+(x.raw||x.w)+(x.raw===1?' مرة':' مرات')+' — من غير إجابات كاملة، فمفيش نسبة');
+    return '<li><span>'+(i+1)+'</span><div><b dir="auto">'+esc(x.q.length>110?x.q.slice(0,110)+'…':x.q)+'</b><small>'+sub+'</small></div></li>'}).join(''):'<li class="emp">مفيش أسئلة اتسجلت لكل طالب، التقرير محتاج ورقة كاملة.</li>';
+  return '<h2>تقرير «'+esc(title)+'»</h2>'+
+    '<div class="rp-s"><div><b>'+d.n+'</b><small>سلّم</small></div><div><b>'+d.avg+'%</b><small>المتوسط</small></div><div><b>'+d.pass+'</b><small>فوق 60%</small></div></div>'+
+    '<div class="rp-b">'+bars+'</div>'+
+    '<h3 style="margin:14px 0 6px;font-size:13px">أصعب 3 أسئلة</h3><ol class="rp-h">'+hard+'</ol>'+
+    '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn k" value="close">إغلاق</button></div>'
+}
+function repCss(){
+  if($('#rp-css'))return;
+  document.head.insertAdjacentHTML('beforeend','<style id="rp-css">'+
+    '.rp-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}'+
+    '.rp-s div{text-align:center;padding:9px 4px;border-radius:12px;background:var(--bg3)}'+
+    '.rp-s b{display:block;font-size:18px;font-weight:800}'+
+    '.rp-s small{font-size:10.5px;color:var(--mu)}'+
+    '.rp-b{display:flex;flex-direction:column;gap:6px}'+
+    '.rpb{display:grid;grid-template-columns:52px 1fr 30px;align-items:center;gap:8px;font-size:11px}'+
+    '.rpb small{color:var(--mu);font-weight:700}'+
+    '.rpb u{height:9px;border-radius:9px;background:var(--bg3);text-decoration:none;overflow:hidden;display:block}'+
+    '.rpb u i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#5b82ff,#2d5bff)}'+
+    '.rpb b{text-align:end;font-weight:800}'+
+    '.rp-h{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}'+
+    '.rp-h li{display:flex;gap:9px;align-items:flex-start;font-size:11.5px;line-height:1.6}'+
+    '.rp-h li>span{flex:none;width:20px;height:20px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;font-weight:800;font-size:11px}'+
+    '.rp-h li b{display:block;font-weight:700}'+
+    '.rp-h li small{color:var(--mu);font-size:10.5px}'+
+    '.rp-h li.emp{color:var(--mu)}'+
+    '</style>')
+}
+function repButtons(){
+  const box=$('#pn-exams');
+  if(!box)return;
+  box.querySelectorAll('.xk').forEach(card=>{
+    if(card.querySelector('[data-xrep]'))return;
+    const src=card.querySelector('[data-xe]');
+    const id=src&&src.getAttribute('data-xe');
+    if(!id)return;
+    const act=card.querySelector('.xk-a');
+    if(!act)return;
+    const b=document.createElement('button');
+    b.className='btn sm k';b.setAttribute('data-xrep',id);
+    b.innerHTML='<i class="fas fa-chart-simple"></i> تقرير';
+    act.insertBefore(b,act.firstChild)
+  })
+}
+(function(){
+  const wrap=()=>{
+    if(typeof drawExams!=='function'||drawExams.__rp)return;
+    const orig=drawExams;
+    const f=function(){const r=orig.apply(this,arguments);try{repButtons()}catch(e){}return r};
+    f.__rp=1;drawExams=f
+  };
+  wrap();
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-xrep]');
+    if(!b)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    const id=b.getAttribute('data-xrep');
+    const ex=(typeof allExams==='function'?allExams():[]).find(x=>x.id===id)||{title:id};
+    repCss();
+    dialog(repHtml(id,ex.title||id))
+  },true);
+})();
+
+
+/* ───── مفاتيح الطلاب: اللي بيتفتح للطالب وبيتقفل من هنا ───── */
+const FLAG_ROWS=[
+ {k:'paper',g:'features',n:'ورقة الإجابة',d:'زرار «ورقة الإجابة» على شاشة النتيجة، والورقة المصححة بتعليقات الأستاذ'},
+ {k:'bank',g:'features',n:'بنك أخطائي',d:'كل سؤال غلطته في مكان واحد، من صفحة الطالب'},
+ {k:'badges',g:'features',n:'أوسمة',d:'كارت الأوسمة في صفحة الطالب'},
+ {k:'week',g:'features',n:'تقرير الأسبوع',d:'آخر 7 أيام: محاولات ومتوسط ومقارنة بالأسبوع اللي فات'},
+ {k:'leaderboard',g:'features',n:'لوحة الصدارة',d:'سلايد ترتيب الفصل بالمعدل جوه السلايدر، بأسماء أولى بس'},
+ {k:'countdown',g:'features',n:'العدّاد على الكارت',d:'«يفتح بعد 01:14:32» بدل تاريخ ثابت'},
+ {k:'wakelock',g:'exam',n:'الشاشة تفضل صاحية في الامتحان',d:'تمنع قفل الموبايل اللي بيطرد الطالب من الامتحان'},
+ {k:'practice',g:'exam',n:'وضع التدريب',d:'لسه مش مبني — المفتاح موجود ومالوش أثر دلوقتي',soon:true}
+];
+function flagRead(v,k,g){const o=(v&&v[g])||{};const x=o[k];return x===undefined||x===null?true:x!==false}
+function flagState(v){
+  const out=FLAG_ROWS.map(r=>({k:r.k,g:r.g,n:r.n,d:r.d,soon:!!r.soon,on:flagRead(v,r.k,r.g)}));
+  return {rows:out,on:out.filter(r=>r.on).length,off:out.filter(r=>!r.on).length}
+}
+function drawFlags(){
+  const b=$('#pn-flags');if(!b)return;
+  if(!b.dataset.b){
+    b.dataset.b=1;
+    b.innerHTML='<div class="ph"><div><h1>مفاتيح الطلاب</h1><p>اللي بتفتحه هنا هو اللي الطالب بيشوفه. القافل بيتشال من الشاشة خالص.</p></div></div><div class="card" id="fl-card" style="padding:0;overflow:hidden"><div id="fl-sum" style="padding:12px 14px;border-bottom:1px solid var(--ln);font-size:12px;color:var(--mu)"></div><div id="fl-list"></div></div>'
+  }
+  ref('settings/student').once('value',snap=>{
+    const v=snap.val()||{},st=flagState(v);
+    $('#fl-sum').innerHTML='<b style="color:var(--tx)">'+st.on+' مفتوح</b> · '+st.off+' مقفول · <span>أي مفتاح مش موجود = مفتوح، فمفيش حاجة تختفي لوحدها</span>';
+    $('#fl-list').innerHTML=st.rows.map(r=>
+      '<div class="fl-r" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--ln)">'+
+      '<div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px">'+esc(r.n)+'</b><small style="display:block;font-size:11.5px;color:var(--mu);line-height:1.6">'+esc(r.d)+'</small></div>'+
+      '<button class="fl-t" data-flk="'+r.k+'" data-flg="'+r.g+'" data-flv="'+(r.on?'1':'0')+'"'+(r.soon?' disabled':'')+
+      ' style="flex:none;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;position:relative;background:'+(r.on?'#19c39a':'#c9d0e0')+';opacity:'+(r.soon?'.45':'1')+'">'+
+      '<span style="position:absolute;top:3px;'+(r.on?'left:25px':'left:3px')+';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003"></span></button></div>').join('');
+    b.querySelectorAll('[data-flk]').forEach(btn=>{
+      btn.onclick=()=>{
+        const k=btn.getAttribute('data-flk'),g=btn.getAttribute('data-flg'),now=btn.getAttribute('data-flv')==='1';
+        btn.disabled=true;
+        const up={};
+        up['settings/student/'+g+'/'+k]=!now;
+        up['settings/student/updatedAt']=Date.now();
+        up['settings/student/updatedBy']='panel';
+        db.ref(R).update(up).then(()=>{toast('اتحفظ','g');drawFlags()}).catch(()=>{btn.disabled=false;toast('محصلش حفظ، جرّب تاني','m')})
+      }
+    })
+  },()=>{ if($('#fl-list'))$('#fl-list').innerHTML='<div style="padding:16px;color:var(--mu);font-size:12px">مش عارف أقرا الإعدادات دلوقتي. الطلاب شغالين عادي بالمفاتيح الافتراضية.</div>' })
 }
 
 /* ───── الرئيسية ───── */
