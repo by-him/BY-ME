@@ -1,0 +1,36 @@
++  },true);
++})();
++
++
++/* ───── مفاتيح الطلاب: اللي بيتفتح للطالب وبيتقفل من هنا ───── */
++const FLAG_ROWS=[
++ {k:'paper',g:'features',n:'ورقة الإجابة',d:'زرار «ورقة الإجابة» على شاشة النتيجة، والورقة المصححة بتعليقات الأستاذ'},
++ {k:'bank',g:'features',n:'بنك أخطائي',d:'كل سؤال غلطته في مكان واحد، من صفحة الطالب'},
++ {k:'badges',g:'features',n:'أوسمة',d:'كارت الأوسمة في صفحة الطالب'},
++ {k:'week',g:'features',n:'تقرير الأسبوع',d:'آخر 7 أيام: محاولات ومتوسط ومقارنة بالأسبوع اللي فات'},
++ {k:'leaderboard',g:'features',n:'لوحة الصدارة',d:'سلايد ترتيب الفصل بالمعدل جوه السلايدر، بأسماء أولى بس'},
++ {k:'countdown',g:'features',n:'العدّاد على الكارت',d:'«يفتح بعد 01:14:32» بدل تاريخ ثابت'},
++ {k:'wakelock',g:'exam',n:'الشاشة تفضل صاحية في الامتحان',d:'تمنع قفل الموبايل اللي بيطرد الطالب من الامتحان'},
++ {k:'practice',g:'exam',n:'وضع التدريب',d:'لسه مش مبني — المفتاح موجود ومالوش أثر دلوقتي',soon:true}
++];
++function flagRead(v,k,g){const o=(v&&v[g])||{};const x=o[k];return x===undefined||x===null?true:x!==false}
++function flagState(v){
++  const out=FLAG_ROWS.map(r=>({k:r.k,g:r.g,n:r.n,d:r.d,soon:!!r.soon,on:flagRead(v,r.k,r.g)}));
++  return {rows:out,on:out.filter(r=>r.on).length,off:out.filter(r=>!r.on).length}
++}
++function drawFlags(){
++  const b=$('#pn-flags');if(!b)return;
++  if(!b.dataset.b){
++    b.dataset.b=1;
++    b.innerHTML='<div class="ph"><div><h1>مفاتيح الطلاب</h1><p>اللي بتفتحه هنا هو اللي الطالب بيشوفه. القافل بيتشال من الشاشة خالص.</p></div></div><div class="card" id="fl-card" style="padding:0;overflow:hidden"><div id="fl-sum" style="padding:12px 14px;border-bottom:1px solid var(--ln);font-size:12px;color:var(--mu)"></div><div id="fl-list"></div></div>'
++  }
++  ref('settings/student').once('value',snap=>{
++    const v=snap.val()||{},st=flagState(v);
++    $('#fl-sum').innerHTML='<b style="color:var(--tx)">'+st.on+' مفتوح</b> · '+st.off+' مقفول · <span>أي مفتاح مش موجود = مفتوح، فمفيش حاجة تختفي لوحدها</span>';
++    $('#fl-list').innerHTML=st.rows.map(r=>
++      '<div class="fl-r" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--ln)">'+
++      '<div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px">'+esc(r.n)+'</b><small style="display:block;font-size:11.5px;color:var(--mu);line-height:1.6">'+esc(r.d)+'</small></div>'+
++      '<button class="fl-t" data-flk="'+r.k+'" data-flg="'+r.g+'" data-flv="'+(r.on?'1':'0')+'"'+(r.soon?' disabled':'')+
++      ' style="flex:none;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;position:relative;background:'+(r.on?'#19c39a':'#c9d0e0')+';opacity:'+(r.soon?'.45':'1')+'">'+
++      '<span style="position:absolute;top:3px;'+(r.on?'left:25px':'left:3px')+';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003"></span></button></div>').join('');
++    b.querySelectorAll('[data-flk]').forEach(btn=>{
