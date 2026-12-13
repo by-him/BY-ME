@@ -18,17 +18,17 @@ jobs:
               i+=1
           b=("\n".join(ps)+"\n").encode("utf-8")
           h=hashlib.sha256(b).hexdigest()
-          assert len(b)==3017, len(b)
-          assert h=="8fa836a34cf7222c291e9564a419fb4779749b9623c170aef90f475209d0a5fe", h
+          assert len(b)==4021, len(b)
+          assert h=="fbe28a563b3f79a909a2f8b01ba35108a6170166e30a626bafc5e4e66a486f9f", h
           pathlib.Path("/tmp/x.patch").write_bytes(b)
           print("pieces",i-1,"patch ok")
           PY
-          if [ "$(md5sum index.html | cut -d' ' -f1)" != "e487f856376e2160a3d14c988f1aa487" ]; then patch index.html < /tmp/x.patch; fi
+          if [ "$(md5sum index.html | cut -d' ' -f1)" != "e3a5b727764cca564b2305bb7c8c2f72" ]; then patch index.html < /tmp/x.patch; fi
           python3 - <<'PY'
           import hashlib,pathlib
           d=pathlib.Path("index.html").read_bytes()
-          assert len(d)==443167, len(d)
-          assert hashlib.md5(d).hexdigest()=="e487f856376e2160a3d14c988f1aa487"
+          assert len(d)==443236, len(d)
+          assert hashlib.md5(d).hexdigest()=="e3a5b727764cca564b2305bb7c8c2f72"
           print("index ok",len(d))
           PY
           git config user.email "actions@users.noreply.github.com"
