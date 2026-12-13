@@ -1,3 +1,4 @@
+{
 +      btn.onclick=()=>{
 +        const k=btn.getAttribute('data-flk'),g=btn.getAttribute('data-flg'),now=btn.getAttribute('data-flv')==='1';
 +        btn.disabled=true;
