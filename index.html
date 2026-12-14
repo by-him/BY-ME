@@ -6,6 +6,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
 <script src="by-push.js" defer></script>
 <script>
 /* ═══ BYPlayer — مشغّل BY HIM فوق YouTube IFrame API (بديل Plyr) ═══
@@ -471,6 +472,20 @@ input,select,textarea{font:inherit;color:inherit}
 .lg-card .go{width:100%;height:54px;border-radius:16px;background:var(--ink);color:var(--lime);font-weight:700;font-size:16px;margin-top:4px;transition:transform .18s}
 .lg-card .go:active{transform:scale(.97)}
 .lg-card .cr{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln);font-size:11.5px;color:var(--mu);direction:rtl}
+.lg-card input.em{letter-spacing:0;font-size:15px;height:50px;margin-bottom:10px;direction:ltr}
+.lg-card .err.ok{color:var(--b)}
+.lg-card .lk{display:block;width:100%;margin-top:10px;padding:9px;background:none;border:0;color:var(--mu);font-size:12.5px;font-weight:700;cursor:pointer}
+.lg-card .lk:active{opacity:.6}
+.lg-card .go[disabled]{opacity:.55}
+.lg-card .way{margin-top:12px;font-size:12px;line-height:1.8;color:var(--co);display:none}
+.lg-card .way a{color:var(--b);font-weight:700}
+.lg-card .rj{text-align:center}
+.lg-card .rj b{display:block;font-size:15px;color:var(--co);margin-bottom:10px}
+.lg-card .rjl{font-size:12.5px;color:var(--ink);margin:6px 0;word-break:break-all}
+.lg-card .rjl span{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--mu)}
+.lg-card .rj p{font-size:12px;color:var(--mu);margin:12px 0 16px;line-height:1.7}
+#login.authwait .lg-card-in{opacity:0}
+.lg-card-in{transition:opacity .25s}
 #app{display:grid;grid-template-rows:auto 1fr;height:100dvh}
 .top{display:flex;align-items:center;gap:12px;padding:14px clamp(14px,3vw,40px) 6px}
 .brand{display:flex;gap:11px;align-items:center}
@@ -1186,7 +1201,7 @@ dialog.ld footer .btn{white-space:nowrap}
 </style>
 
 </head><body>
-<div id="login"><div class="lg-card"><div class="mk">B</div><h1>لوحة المعلم</h1><p>BY HIM · ادخل الباسورد</p><input id="pw" type="password" autocomplete="current-password" placeholder="••••" aria-label="الباسورد"><div class="err" id="lerr" role="alert"></div><button class="go" id="lgo">دخول</button><div class="cr">© 2026 OM%R · جميع حقوق الطبع والنشر محفوظة</div></div></div>
+<div id="login" class="authwait"><div class="lg-card"><div class="lg-card-in"><div class="mk">B</div><h1>لوحة المعلم</h1><p>BY HIM · دخول بحساب المعلم</p><div id="fwrap"><input id="em" class="em" type="email" autocomplete="username" inputmode="email" placeholder="الإيميل" dir="ltr" aria-label="الإيميل"><input id="pw" type="password" autocomplete="current-password" placeholder="••••" aria-label="الباسورد"><div class="err" id="lerr" role="alert"></div><button class="go" id="lgo" type="button">دخول</button><button class="lk" id="lfg" type="button">نسيت الباسورد؟</button></div><div id="grej" class="rj hide"><b>الحساب ده مش حساب المعلم</b><div class="rjl">الإيميل: <span id="remail" dir="ltr"></span></div><div class="rjl">UID: <span id="ruid" dir="ltr"></span></div><p>الحساب ده فتح جلسة على المتصفح ده، بس اللوحة مفتوحة لحساب المعلم بس. اقفل الجلسة وجرب الحساب الصح، ولو ده حسابك فعلاً ابعت السطرين اللي فوق.</p><button class="go" id="gout" type="button">خروج وجرّب حساب تاني</button></div><div class="way" id="lway"></div></div><div class="cr">© 2026 OM%R · جميع حقوق الطبع والنشر محفوظة</div></div></div>
 <div id="app" class="hide">
 <header class="top"><div class="brand"><i>B</i><div><b>BY HIM</b><small>لوحة المعلم</small></div></div><div class="me"><div><b>المعلم</b><small>متصل</small></div><span id="meav"></span><button id="out" aria-label="خروج"><i class="fas fa-right-from-bracket"></i></button></div></header>
 <main>
@@ -1715,7 +1730,7 @@ dialog.ld footer .btn{white-space:nowrap}
 </script>
 <script>/* ═══════════ لوحة المعلم — BY HIM ═══════════
    الإعدادات (غيّرها من هنا بس) */
-const CONFIG={password:'334',tele:{token:'8774095768:AAFRjiV_DM4Fy1vVWL5Qm6ShZEHRA3u2TIQ',chat:'8346542126'}};
+const CONFIG={tele:{token:'8774095768:AAFRjiV_DM4Fy1vVWL5Qm6ShZEHRA3u2TIQ',chat:'8346542126'}};
 /* ───────────────────────────────────────────────────────────
    الامتحانات الأساسية (الأربعة الحاليين). دي للعرض والإعدادات بس.
    أسئلتهم نفسها موجودة في index.html (LEVELS_DB).
@@ -1874,12 +1889,81 @@ function ownerAv(size){const p=D.owner&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=
 /* لازم يتعرّفوا لمحرك المكالمات */
 window.OWNER=D.owner;window.isOwner=id=>id==='teacher';window.avatarData=id=>({c:hue(id)});window.avatarHTML=(id,s)=>id==='teacher'?ownerAv(s):avatar(id,s);
 
-/* ───── دخول ───── */
-function login(){const v=$('#pw').value;if(v===CONFIG.password){sessionStorage.setItem('byhim_adm','1');enter()}else{$('#lerr').textContent='الباسورد غلط';$('#pw').value='';setTimeout(()=>$('#lerr').textContent='',2500)}}
-function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');boot();window.BYPush&&BYPush.init({role:'teacher',accent:'#2fa57a'})}
-$('#lgo').onclick=login;$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-$('#out').onclick=()=>{if(confirm('تسجيل الخروج من اللوحة؟')){sessionStorage.removeItem('byhim_adm');location.reload()}};
-if(sessionStorage.getItem('byhim_adm')==='1')enter();
+/* ───── دخول بحساب Firebase (إيميل + باسورد) — حساب المعلم بس ───── */
+const TEACHER_UID='Akl6VfDPomhZLQS1QRkdH3AlUaT2';
+let auth=null;
+try{auth=firebase.auth();auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch(e){auth=null}
+const AUTH_ERR={
+ 'auth/invalid-email':'الإيميل مكتوب غلط',
+ 'auth/missing-password':'اكتب الباسورد',
+ 'auth/user-not-found':'الإيميل أو الباسورد غلط',
+ 'auth/wrong-password':'الإيميل أو الباسورد غلط',
+ 'auth/invalid-credential':'الإيميل أو الباسورد غلط',
+ 'auth/invalid-login-credentials':'الإيميل أو الباسورد غلط',
+ 'auth/too-many-requests':'محاولات كتير غلط — استنى دقيقة وجرب تاني',
+ 'auth/network-request-failed':'مفيش نت. اتأكد من الاتصال وجرب تاني',
+ 'auth/operation-not-allowed':'الدخول بالإيميل مش مفعّل في Firebase (Authentication ← Sign-in method ← Email/Password)',
+ 'auth/unauthorized-domain':'الدومين ده مش مسموح في Firebase (Authentication ← Settings ← Authorized domains)',
+ 'auth/user-disabled':'الحساب ده متوقف في Firebase',
+ 'auth/internal-error':'Firebase رجّع خطأ — جرب تاني'
+};
+function lerr(t,ok){const e=$('#lerr');if(!e)return;e.textContent=t||'';e.className='err'+(ok?' ok':'')}
+function busy(v){const b=$('#lgo');if(!b)return;b.disabled=!!v;b.textContent=v?'بيدخل…':'دخول'}
+function unwait(){const l=$('#login');l&&l.classList.remove('authwait')}
+function formView(){$('#fwrap')&&$('#fwrap').classList.remove('hide');$('#grej')&&$('#grej').classList.add('hide')}
+function rejectView(u){
+ $('#fwrap')&&$('#fwrap').classList.add('hide');$('#grej')&&$('#grej').classList.remove('hide');
+ $('#remail').textContent=(u&&u.email)||'—';$('#ruid').textContent=(u&&u.uid)||'—';
+}
+/* لو مكتبة الدخول نفسها مشي حالها (نت واقع / ملف مقطوع): مفيش دخول، مفيش داتا، وفيه طريق رجوع */
+function authDead(why){
+ unwait();
+ const w=$('#lway');if(w){w.style.display='block';w.innerHTML='الدخول مش شغال دلوقتي ('+esc(why)+').<br>افتح اللوحة القديمة مؤقتاً: <a href="https://by-him.github.io/BY-ME/">اضغط هنا</a>'}
+ busy(false);lerr('مش قادر يوصّل لـ Firebase Authentication');
+}
+async function login(){
+ if(!auth)return authDead('مكتبة الدخول مش محمّلة');
+ const em=$('#em').value.trim(),pw=$('#pw').value;
+ if(!em){lerr('اكتب الإيميل');$('#em').focus();return}
+ if(!pw){lerr('اكتب الباسورد');$('#pw').focus();return}
+ busy(true);lerr('');
+ try{await auth.signInWithEmailAndPassword(em,pw);$('#pw').value=''}
+ catch(e){busy(false);$('#pw').value='';$('#pw').focus();lerr(AUTH_ERR[(e&&e.code)||'']||('مش عارف يدخل ('+((e&&e.code)||'خطأ')+')'))}
+}
+async function forgot(){
+ if(!auth)return authDead('مكتبة الدخول مش محمّلة');
+ const em=$('#em').value.trim();
+ if(!em){lerr('اكتب إيميلك في الخانة الأولى الأول، وبعدها دوس «نسيت الباسورد؟»');$('#em').focus();return}
+ busy(true);lerr('');
+ try{
+  await auth.sendPasswordResetEmail(em);
+  busy(false);
+  lerr('بعتنالك إيميل من Firebase فيه لينك تغيير الباسورد على '+em+' — افتح الإيميل من الموبايل، ولو مش لاقيه بص في الـ Spam.',true);
+ }catch(e){
+  busy(false);
+  lerr(AUTH_ERR[(e&&e.code)||'']||('مش عارف يبعت اللينك ('+((e&&e.code)||'خطأ')+')'));
+ }
+}
+$('#lgo').onclick=login;
+$('#lfg').onclick=forgot;
+$('#gout').onclick=()=>{lerr('');busy(false);try{auth.signOut().then(formView).catch(formView)}catch(e){formView()}};
+$('#em').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pw').focus()});
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+let ENTERED=false;
+function enter(){if(ENTERED)return;ENTERED=true;unwait();$('#login').classList.add('hide');$('#app').classList.remove('hide');
+ const start=()=>{try{window.BYProctorBoot&&window.BYProctorBoot()}catch(e){};boot();window.BYPush&&BYPush.init({role:'teacher',accent:'#2fa57a'})};
+ if(window.BYProctorBoot)start();else setTimeout(start,0)}
+$('#out').onclick=()=>{const em=(auth&&auth.currentUser&&auth.currentUser.email)||'';if(!confirm('تسجيل الخروج من اللوحة؟'+(em?'\n'+em:'')))return;if(!auth){location.reload();return}auth.signOut().then(()=>location.reload()).catch(()=>location.reload())};
+if(auth){
+ auth.onAuthStateChanged(u=>{
+  if(u){ if(u.uid===TEACHER_UID){enter();return} rejectView(u);busy(false);unwait();return }
+  if(ENTERED){location.reload();return}   /* خرج أو الحساب اتوقف وهو جوه */
+  $('#app').classList.add('hide');$('#login').classList.remove('hide');busy(false);unwait();formView();
+ });
+ setTimeout(unwait,5000);
+}else{
+ setTimeout(()=>authDead('مكتبة الدخول مش محمّلة'),0);
+}
 
 /* ───── اشتراكات Firebase ───── */
 let tick=null,lastPaintAt=0;
@@ -4591,8 +4675,8 @@ var kk = e.target.closest('[data-mpkick]');
     try { if (typeof go === 'function') go('monitor') } catch (e) {}
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  /* مفيش أي اشتراك في الداتا قبل تسجيل الدخول: enter() بتنادي دي بعد ما Firebase يأكد الحساب */
+  window.BYProctorBoot = boot;
 
   window.BYMonitor = {
     draw: drawMonitor,
