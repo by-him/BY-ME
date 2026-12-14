@@ -950,6 +950,18 @@ dialog::backdrop{background:rgba(16,32,27,.58)}
 dialog.ld footer{flex-wrap:wrap}
 dialog.ld footer .btn{white-space:nowrap}
 #pn-lect{padding-bottom:110px}
+#pn-lect .lb{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:22px;background:var(--card);box-shadow:0 0 0 1px var(--ln) inset;margin-bottom:14px}
+#pn-lect .lb[data-state=on]{background:linear-gradient(135deg,#19c39a,#0b8a69);color:#fff;box-shadow:0 18px 32px -24px #0b8a69}
+#pn-lect .lb-i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#0f2c2412;font-size:18px;flex:none}
+#pn-lect .lb[data-state=on] .lb-i{background:#ffffff2e;color:#fff}
+#pn-lect .lb-tx{flex:1;min-width:0;display:grid;gap:2px}
+#pn-lect .lb-tx b{font-size:14px}
+#pn-lect .lb-tx small{font-size:11.5px;color:var(--mu);line-height:1.6}
+#pn-lect .lb[data-state=on] .lb-tx small{color:#ffffffc9}
+#pn-lect .lb-sw{flex:none;width:56px;height:32px;border-radius:999px;border:0;cursor:pointer;position:relative;background:#c9d0e0;transition:background .2s;padding:0}
+#pn-lect .lb[data-state=on] .lb-sw{background:#0b8a69;box-shadow:0 0 0 1px #ffffff5c inset}
+#pn-lect .lb-sw span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
+#pn-lect .lb[data-state=on] .lb-sw span{left:28px}
 @media(max-width:560px){
  #pn-lect>.ph>.row{width:100%;display:grid;grid-template-columns:1fr 1fr}
  #pn-lect>.ph>.row #nu{grid-column:1/-1}
@@ -2283,12 +2295,14 @@ const FLAG_ROWS=[
  {k:'week',g:'features',n:'تقرير الأسبوع',d:'آخر 7 أيام: محاولات ومتوسط ومقارنة بالأسبوع اللي فات'},
  {k:'leaderboard',g:'features',n:'لوحة الصدارة',d:'سلايد ترتيب الفصل بالمعدل جوه السلايدر، بأسماء أولى بس'},
  {k:'countdown',g:'features',n:'العدّاد على الكارت',d:'«يفتح بعد 01:14:32» بدل تاريخ ثابت'},
+ {k:'lectures',g:'features',n:'المحاضرات مفتوحة للطلاب',d:'مفتوح: الطالب يدخل المحاضرات من تبويب المحاضرات. مقفول: التبويب بيقول «المحاضرات مقفولة» ومفيش دخول.',d0:false},
+ {k:'lectnav',g:'features',n:'زرار التنقل بين المحاضرات والامتحانات',d:'الزرار اللي جوّ المحاضرات وبيرجّع الطالب للامتحانات. مقفول = بيتشال من الشاشة.',d0:true},
  {k:'wakelock',g:'exam',n:'الشاشة تفضل صاحية في الامتحان',d:'تمنع قفل الموبايل اللي بيطرد الطالب من الامتحان'},
  {k:'practice',g:'exam',n:'وضع التدريب',d:'لسه مش مبني — المفتاح موجود ومالوش أثر دلوقتي',soon:true}
 ];
-function flagRead(v,k,g){const o=(v&&v[g])||{};const x=o[k];return x===undefined||x===null?true:x!==false}
+function flagRead(v,k,g,d0){const o=(v&&v[g])||{};const x=o[k];return x===undefined||x===null?(d0!==false):x!==false}
 function flagState(v){
-  const out=FLAG_ROWS.map(r=>({k:r.k,g:r.g,n:r.n,d:r.d,soon:!!r.soon,on:flagRead(v,r.k,r.g)}));
+  const out=FLAG_ROWS.map(r=>({k:r.k,g:r.g,n:r.n,d:r.d,soon:!!r.soon,on:flagRead(v,r.k,r.g,r.d0)}));
   return {rows:out,on:out.filter(r=>r.on).length,off:out.filter(r=>!r.on).length}
 }
 function drawFlags(){
@@ -2299,7 +2313,7 @@ function drawFlags(){
   }
   ref('settings/student').once('value',snap=>{
     const v=snap.val()||{},st=flagState(v);
-    $('#fl-sum').innerHTML='<b style="color:var(--tx)">'+st.on+' مفتوح</b> · '+st.off+' مقفول · <span>أي مفتاح مش موجود = مفتوح، فمفيش حاجة تختفي لوحدها</span>';
+    $('#fl-sum').innerHTML='<b style="color:var(--tx)">'+st.on+' مفتوح</b> · '+st.off+' مقفول · <span>المفتاح اللي مش متسجّل بياخد وضعه الافتراضي</span>';
     $('#fl-list').innerHTML=st.rows.map(r=>
       '<div class="fl-r" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--ln)">'+
       '<div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px">'+esc(r.n)+'</b><small style="display:block;font-size:11.5px;color:var(--mu);line-height:1.6">'+esc(r.d)+'</small></div>'+
@@ -3047,7 +3061,41 @@ let MG=null;
 let LT_TAB='units';
 function ltSet(t){LT_TAB=t;const r=$('#pn-lect');r.querySelectorAll('.lt-b').forEach(b=>{const on=b.dataset.lt===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const u=$('#ltp-units'),y=$('#ltp-yt');if(u)u.hidden=t!=='units';if(y)y.hidden=t!=='yt'}
 function ltInit(){const bar=$('#pn-lect .lt');if(bar)bar.addEventListener('click',e=>{const b=e.target.closest('.lt-b');if(b&&b.dataset.lt!==LT_TAB)ltSet(b.dataset.lt)});ltSet(LT_TAB)}
-function drawLect(){const b=$('#pn-lect');if(!b.dataset.b){b.dataset.b=1;b.innerHTML='<div class="ph"><div><h1>المحاضرات</h1><p>اعمل وحدة بصورة وعنوان وجمهور، وضيف جواها الدروس من رابط يوتيوب أو من الوارد تحت، وبعدين حط أسئلة الوقفات من زرار «أسئلة الوقفات» والواجب اللي بعد كل درس من زرار «واجبات الدروس». الطلاب بيشوفوها في تبويب المحاضرات جنب الامتحانات</p></div><div class="row"><button class="btn k" id="ntd"><i class="fas fa-broom"></i> تنظيم الداتا</button><button class="btn a" id="nq"><i class="fas fa-circle-question"></i> أسئلة الوقفات</button><button class="btn a" id="nhw"><i class="fas fa-file-pen"></i> واجبات الدروس</button><button class="btn a" id="nus"><i class="fas fa-hourglass-half"></i> وحدة قريباً</button><button class="btn" id="nu"><i class="fas fa-folder-plus"></i> وحدة جديدة</button></div></div><div class="lt" role="tablist" aria-label="أقسام المحاضرات"><button type="button" class="lt-b on" data-lt="units" role="tab" aria-selected="true"><i class="fas fa-layer-group"></i><span>الوحدات</span></button><button type="button" class="lt-b" data-lt="yt" role="tab" aria-selected="false"><i class="fab fa-youtube"></i><span>فيديوهات يوتيوب</span><b class="lt-n" id="ytc" hidden></b></button></div><div class="lt-p" id="ltp-units" role="tabpanel"><div id="ll" class="lg"></div></div><section class="lt-p yti" id="ltp-yt" role="tabpanel" aria-labelledby="ytt" hidden><div class="yt-hd"><span class="yt-hd-i"><i class="fab fa-youtube"></i></span><div class="yt-hd-t"><h2 id="ytt">فيديوهات يوتيوب الواردة</h2><small>أي فيديو يترفع على قناة BY HIM lectures بيوصل هنا لوحده</small></div><span class="yt-live"><i></i>متصل</span></div><div id="ytb"></div></section>';$('#nu').onclick=()=>unitDialog();$('#nus').onclick=()=>unitDialog(null,{soon:true});$('#nq').onclick=()=>stopsDialog();$('#nhw').onclick=()=>hwDialog();$('#ntd').onclick=tidyLect;ltInit();ytWatch();drawYt()}
+/* ───── شريط حالة المحاضرات فوق صفحة المحاضرات: مفتوحة للطلاب ولا مقفولة ───── */
+const LB_HTML='<div class="lb" id="lb-strip" data-state="off"><span class="lb-i"><i class="fas fa-circle-play"></i></span><div class="lb-tx"><b>المحاضرات للطلاب: <span id="lb-b">مقفولة</span></b><small id="lb-s"></small><small id="lb-n"></small></div><button class="lb-sw" id="lb-t" type="button" role="switch" aria-checked="false" aria-label="المحاضرات مفتوحة للطلاب" data-v="0"><span></span></button></div>';
+function lbFlags(){
+ const w=$('#lb-strip');
+ return (w&&w.dataset.f)?JSON.parse(w.dataset.f):{};
+}
+function lbPaint(){
+ const w=$('#lb-strip');if(!w)return;
+ const f=lbFlags(),on=f.lectures===true,nav=f.lectnav!==false;
+ w.setAttribute('data-state',on?'on':'off');
+ const t=$('#lb-t');if(t){t.dataset.v=on?'1':'0';t.setAttribute('aria-checked',on?'true':'false')}
+ const b=$('#lb-b');if(b)b.textContent=on?'مفتوحة':'مقفولة';
+ const s=$('#lb-s');if(s)s.textContent=on?'الطالب بيدخل المحاضرات من تبويب المحاضرات.':'الطالب شايف «المحاضرات مقفولة» ومفيش دخول خالص.';
+ const n=$('#lb-n');if(n)n.textContent=nav?'زرار التنقل بين المحاضرات والامتحانات ظاهر.':'زرار التنقل بين المحاضرات والامتحانات مخفي.';
+}
+function lbWire(){
+ const t=$('#lb-t');if(!t)return;
+ t.onclick=async()=>{
+  const now=t.dataset.v==='1';
+  t.disabled=true;
+  const up={};
+  up['settings/student/features/lectures']=!now;
+  up['settings/student/updatedAt']=Date.now();
+  up['settings/student/updatedBy']='panel';
+  try{await db.ref(R).update(up);toast('اتحفظ','g')}catch(e){toast('محصلش حفظ، جرّب تاني','m')}
+  t.disabled=false
+ };
+}
+ref('settings/student/features').on('value',s=>{
+ const w=$('#lb-strip');
+ if(w)w.dataset.f=JSON.stringify(s.val()||{});
+ if(PANEL==='lect')lbPaint()
+});
+function drawLect(){const b=$('#pn-lect');if(!b.dataset.b){b.dataset.b=1;b.innerHTML=LB_HTML+'<div class="ph"><div><h1>المحاضرات</h1><p>اعمل وحدة بصورة وعنوان وجمهور، وضيف جواها الدروس من رابط يوتيوب أو من الوارد تحت، وبعدين حط أسئلة الوقفات من زرار «أسئلة الوقفات» والواجب اللي بعد كل درس من زرار «واجبات الدروس». الطلاب بيشوفوها في تبويب المحاضرات جنب الامتحانات</p></div><div class="row"><button class="btn k" id="ntd"><i class="fas fa-broom"></i> تنظيم الداتا</button><button class="btn a" id="nq"><i class="fas fa-circle-question"></i> أسئلة الوقفات</button><button class="btn a" id="nhw"><i class="fas fa-file-pen"></i> واجبات الدروس</button><button class="btn a" id="nus"><i class="fas fa-hourglass-half"></i> وحدة قريباً</button><button class="btn" id="nu"><i class="fas fa-folder-plus"></i> وحدة جديدة</button></div></div><div class="lt" role="tablist" aria-label="أقسام المحاضرات"><button type="button" class="lt-b on" data-lt="units" role="tab" aria-selected="true"><i class="fas fa-layer-group"></i><span>الوحدات</span></button><button type="button" class="lt-b" data-lt="yt" role="tab" aria-selected="false"><i class="fab fa-youtube"></i><span>فيديوهات يوتيوب</span><b class="lt-n" id="ytc" hidden></b></button></div><div class="lt-p" id="ltp-units" role="tabpanel"><div id="ll" class="lg"></div></div><section class="lt-p yti" id="ltp-yt" role="tabpanel" aria-labelledby="ytt" hidden><div class="yt-hd"><span class="yt-hd-i"><i class="fab fa-youtube"></i></span><div class="yt-hd-t"><h2 id="ytt">فيديوهات يوتيوب الواردة</h2><small>أي فيديو يترفع على قناة BY HIM lectures بيوصل هنا لوحده</small></div><span class="yt-live"><i></i>متصل</span></div><div id="ytb"></div></section>';$('#nu').onclick=()=>unitDialog();$('#nus').onclick=()=>unitDialog(null,{soon:true});$('#nq').onclick=()=>stopsDialog();$('#nhw').onclick=()=>hwDialog();$('#ntd').onclick=tidyLect;lbWire();ltInit();ytWatch();drawYt()}
+ lbPaint()
  const L=unitList();
  $('#ll').innerHTML=L.length?L.map(u=>{const th=u.theme||['#2d5bff','#1c3fc4'],ls=lessonsOf(u),vw=ls.reduce((s,l)=>s+lViews(l).n,0),dur=ls.reduce((s,l)=>s+(+l.duration||0),0);
   return '<article class="lk" style="--g1:'+th[0]+';--g2:'+th[1]+'"><div class="lk-th">'+(u.thumb?'<img alt="" loading="lazy" src="'+esc(u.thumb)+'">':'')+(u.thumb?'':'<span class="lk-i">'+(exSvg(u.icon)||'<i class="fas fa-book-open"></i>')+'</span>')+'<em class="ub">الوحدة '+esc(u.order||'')+'</em><span class="pill '+(u.draft||u.soon?'a':'g')+'">'+(u.draft?'مخفية':u.soon?'قريباً':'منشورة')+'</span></div><div class="lk-b"><b>'+esc(u.title)+'</b>'+(u.tag?'<small><i class="fas fa-tag"></i> '+esc(u.tag)+'</small>':'')+'<small>'+esc(audText(u))+'</small><div class="lk-s"><span><i class="fas fa-list"></i> '+ls.length+' درس</span>'+(ls.some(l=>+l.openAt>Date.now())?'<span style="color:#f2a900"><i class="fas fa-hourglass-half"></i> '+ls.filter(l=>+l.openAt>Date.now()).length+' مجدول</span>':'')+'<span><i class="fas fa-clock"></i> '+(dur?mmss(dur):'—')+'</span><span><i class="fas fa-eye"></i> '+vw+' مشاهدة</span></div><div class="row lk-a"><button class="btn sm" data-um="'+esc(u.id)+'"><i class="fas fa-film"></i> الدروس</button><button class="btn sm g" data-ue="'+esc(u.id)+'"><i class="fas fa-pen"></i> تعديل</button>'+(u.soon?'<button class="btn sm" data-uo="'+esc(u.id)+'"><i class="fas fa-lock-open"></i> افتحها الآن</button>':'')+'<button class="btn sm k" data-uh="'+esc(u.id)+'">'+(u.draft?'<i class="fas fa-eye"></i> إظهار':'<i class="fas fa-eye-slash"></i> إخفاء')+'</button><button class="btn sm r" data-ud="'+esc(u.id)+'" aria-label="حذف"><i class="fas fa-trash"></i></button></div></div></article>'}).join(''):'<div class="card empty" style="grid-column:1/-1"><i class="fas fa-photo-film"></i>لسه مفيش وحدات. اضغط «وحدة جديدة» وابدأ بأول وحدة.</div>'}
