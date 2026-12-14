@@ -1212,13 +1212,38 @@ dialog.ld footer .btn{white-space:nowrap}
 @media(max-width:560px){.pcl-i{flex-wrap:wrap}.pcl-n{flex-direction:row;flex-wrap:wrap;align-items:center}}
 </style>
 
+<style id="aq-css">
+/* ══ «مش فاهم» — قايمة أسئلة الطلبة ورد الأستاذ ══════════════════ */
+.aq-sub{margin:-4px 0 12px;font-size:12px;color:var(--mu)}
+.aq-list{display:grid;gap:10px;max-height:min(58vh,520px);overflow:auto;padding-inline-end:2px}
+.aq{background:#f8f6ef;border:1px solid var(--ln);border-radius:16px;padding:12px 13px}
+.aq-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aq-h>b{font-size:13px;background:#0f1730;color:#8effd2;border-radius:8px;padding:2px 9px}
+.aq-h>span{font-size:11px;font-weight:800;color:#7a5b00;background:#ffe9b3;border-radius:99px;padding:2px 8px}
+.aq-h>em{margin-inline-start:auto;font-style:normal;font-size:11.5px;font-weight:800;color:#0b6b4e;background:#d9f5ea;border-radius:99px;padding:2px 9px}
+.aq-q{margin:8px 0 10px;font-size:13px;line-height:1.65;color:var(--tx);overflow-wrap:anywhere}
+.aq-r{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--ln);flex-wrap:wrap}
+.aq-w{font-size:12.5px;font-weight:800;min-width:84px}
+.aq-r small{font-size:11px;color:var(--mu)}
+.aq-rp{margin-inline-start:auto;display:flex;gap:6px;align-items:center;flex:1;justify-content:flex-end;min-width:190px}
+.aq-rp .inp{height:34px;font-size:12px;max-width:230px}
+.aq-done{font-size:12px;color:#0b6b4e;background:#e4f7ef;border-radius:10px;padding:6px 10px;max-width:100%;overflow-wrap:anywhere}
+.aq-all{display:flex;gap:6px;margin-top:9px}
+.aq-all .inp{height:34px;font-size:12px}
+.aq-e{text-align:center;color:var(--mu);padding:26px 10px;font-size:13px}
+.xk-ask{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;border:0;
+ background:#ffe9b3;color:#7a5b00;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;margin:0 0 3px;
+ transition:background .15s,transform .1s}
+.xk-ask:hover{background:#ffdf8a}
+.xk-ask:active{transform:scale(.97)}
+</style>
 </head><body>
 <div id="login" class="authwait"><div class="lg-card"><div class="lg-card-in"><div class="mk">B</div><h1>لوحة المعلم</h1><p>BY HIM · دخول بحساب المعلم</p><div id="fwrap"><input id="em" class="em" type="email" autocomplete="username" inputmode="email" placeholder="الإيميل" dir="ltr" aria-label="الإيميل"><input id="pw" type="password" autocomplete="current-password" placeholder="••••" aria-label="الباسورد"><div class="err" id="lerr" role="alert"></div><button class="go" id="lgo" type="button">دخول</button><button class="lk" id="lfg" type="button">نسيت الباسورد؟</button></div><div id="grej" class="rj hide"><b>الحساب ده مش حساب المعلم</b><div class="rjl">الإيميل: <span id="remail" dir="ltr"></span></div><div class="rjl">UID: <span id="ruid" dir="ltr"></span></div><p>الحساب ده فتح جلسة على المتصفح ده، بس اللوحة مفتوحة لحساب المعلم بس. اقفل الجلسة وجرب الحساب الصح، ولو ده حسابك فعلاً ابعت السطرين اللي فوق.</p><button class="go" id="gout" type="button">خروج وجرّب حساب تاني</button></div><div class="way" id="lway"></div></div><div class="cr">© 2026 OM%R · جميع حقوق الطبع والنشر محفوظة</div></div></div>
 <div id="app" class="hide">
 <header class="top"><div class="brand"><i>B</i><div><b>BY HIM</b><small>لوحة المعلم</small></div></div><div class="me"><div><b>المعلم</b><small>متصل</small></div><span id="meav"></span><button id="out" aria-label="خروج"><i class="fas fa-right-from-bracket"></i></button></div></header>
 <main>
 <section class="pn on" id="pn-home"></section><section class="pn" id="pn-cheat"></section><section class="pn" id="pn-students"></section><section class="pn" id="pn-map"></section><section class="pn" id="pn-exams"></section><section class="pn" id="pn-grade"></section><section class="pn" id="pn-lect"></section><section class="pn" id="pn-archive"></section><section class="pn" id="pn-timer"></section><section class="pn" id="pn-msg"></section><section class="pn" id="pn-ads"></section><section class="pn" id="pn-chat"></section><section class="pn" id="pn-calls"></section><section class="pn" id="pn-push"></section><section class="pn" id="pn-att"></section><section class="pn" id="pn-flags"></section><section class="pn" id="pn-chall"></section><section class="pn" id="pn-settings"></section>
-</main><nav class="dock" aria-label="التنقل"><button class="nv-i on" data-p="home"><i class="fas fa-house"></i><span>الرئيسية</span></button><button class="nv-i" data-p="cheat"><i class="fas fa-user-secret"></i><span>مراقبة الغش</span><em class="bd" id="bd-cheat" style="font-style:normal"></em></button><button class="nv-i" data-p="students"><i class="fas fa-users"></i><span>الطلاب</span><em class="bd" id="bd-req" style="font-style:normal"></em></button><button class="nv-i" data-p="map"><i class="fas fa-table-cells"></i><span>خريطة الفصل</span></button><button class="nv-i" data-p="exams"><i class="fas fa-file-pen"></i><span>الامتحانات</span></button><button class="nv-i" data-p="grade"><i class="fas fa-marker"></i><span>التصحيح</span><b class="bd" id="bd-grade"></b></button><button class="nv-i" data-p="lect"><i class="fas fa-circle-play"></i><span>المحاضرات</span></button><button class="nv-i" data-p="archive"><i class="fas fa-box-archive"></i><span>أرشيف الامتحانات</span></button><button class="nv-i" data-p="timer"><i class="fas fa-hourglass-half"></i><span>مؤقت الامتحان</span></button><button class="nv-i" data-p="msg"><i class="fas fa-bullhorn"></i><span>رسائل وإعلانات</span></button><button class="nv-i" data-p="ads"><i class="fas fa-rectangle-ad"></i><span>إعلانات السلايدر</span></button><button class="nv-i" data-p="chat"><i class="fas fa-comments"></i><span>الشات</span></button><button class="nv-i" data-p="calls"><i class="fas fa-phone"></i><span>المكالمات</span></button><button class="nv-i" data-p="push"><i class="fas fa-bell"></i><span>الإشعارات</span></button><button class="nv-i" data-p="att"><i class="fas fa-user-clock"></i><span>الحضور</span></button><button class="nv-i" data-p="flags"><i class="fas fa-toggle-on"></i><span>مفاتيح الطلاب</span></button><button class="nv-i" data-p="chall"><i class="fas fa-bolt"></i><span>محرك التحديات</span></button><button class="nv-i" data-p="settings"><i class="fas fa-gear"></i><span>الإعدادات</span></button></nav></div>
+</main><nav class="dock" aria-label="التنقل"><button class="nv-i on" data-p="home"><i class="fas fa-house"></i><span>الرئيسية</span></button><button class="nv-i" data-p="cheat"><i class="fas fa-user-secret"></i><span>مراقبة الغش</span><em class="bd" id="bd-cheat" style="font-style:normal"></em></button><button class="nv-i" data-p="students"><i class="fas fa-users"></i><span>الطلاب</span><em class="bd" id="bd-req" style="font-style:normal"></em></button><button class="nv-i" data-p="map"><i class="fas fa-table-cells"></i><span>خريطة الفصل</span></button><button class="nv-i" data-p="exams"><i class="fas fa-file-pen"></i><span>الامتحانات</span><em class="bd" id="bd-ask" style="font-style:normal"></em></button><button class="nv-i" data-p="grade"><i class="fas fa-marker"></i><span>التصحيح</span><b class="bd" id="bd-grade"></b></button><button class="nv-i" data-p="lect"><i class="fas fa-circle-play"></i><span>المحاضرات</span></button><button class="nv-i" data-p="archive"><i class="fas fa-box-archive"></i><span>أرشيف الامتحانات</span></button><button class="nv-i" data-p="timer"><i class="fas fa-hourglass-half"></i><span>مؤقت الامتحان</span></button><button class="nv-i" data-p="msg"><i class="fas fa-bullhorn"></i><span>رسائل وإعلانات</span></button><button class="nv-i" data-p="ads"><i class="fas fa-rectangle-ad"></i><span>إعلانات السلايدر</span></button><button class="nv-i" data-p="chat"><i class="fas fa-comments"></i><span>الشات</span></button><button class="nv-i" data-p="calls"><i class="fas fa-phone"></i><span>المكالمات</span></button><button class="nv-i" data-p="push"><i class="fas fa-bell"></i><span>الإشعارات</span></button><button class="nv-i" data-p="att"><i class="fas fa-user-clock"></i><span>الحضور</span></button><button class="nv-i" data-p="flags"><i class="fas fa-toggle-on"></i><span>مفاتيح الطلاب</span></button><button class="nv-i" data-p="chall"><i class="fas fa-bolt"></i><span>محرك التحديات</span></button><button class="nv-i" data-p="settings"><i class="fas fa-gear"></i><span>الإعدادات</span></button></nav></div>
 <div id="toasts" aria-live="polite"></div>
 
 <script id="callkit-js">
@@ -1995,6 +2020,8 @@ function boot(){
  ref('exams_archive').on('value',s=>{D.archive=s.val()||{};if(PANEL==='archive')drawArchive()});
  /* الامتحانات: بنسمع للفهرس الخفيف بس (الاسم والوصف وعدد الأسئلة). الأسئلة بتتحمّل وقت فتح الامتحان للتعديل */
 ref('exams_idx').on('value',s=>{D.custom=s.val()||{};D.idxOk=true;migrateIdx();if(PANEL==='exams')drawExams();if(PANEL==='home')later()});
+ /* «مش فاهم»: أسئلة الطلبة وردود الأستاذ — بتتقرا لايف */
+ ref('askhelp').on('value',s=>{D.askhelp=s.val()||{};askBadge();if(PANEL==='exams')later();askRefresh()});
 let MIG=0;
 /* ترحيل لمرة واحدة: الامتحانات القديمة (أسئلة كعقد منفصلة) -> سجل واحد (qj) + فهرس خفيف */
 async function migrateIdx(){
@@ -2298,6 +2325,7 @@ const FLAG_ROWS=[
  {k:'lectures',g:'features',n:'المحاضرات مفتوحة للطلاب',d:'مفتوح: الطالب يدخل المحاضرات من تبويب المحاضرات. مقفول: التبويب بيقول «المحاضرات مقفولة» ومفيش دخول.',d0:false},
  {k:'lectnav',g:'features',n:'زرار التنقل بين المحاضرات والامتحانات',d:'الزرار اللي جوّ المحاضرات وبيرجّع الطالب للامتحانات. مقفول = بيتشال من الشاشة.',d0:true},
  {k:'wakelock',g:'exam',n:'الشاشة تفضل صاحية في الامتحان',d:'تمنع قفل الموبايل اللي بيطرد الطالب من الامتحان'},
+ {k:'askhelp',g:'exam',n:'زرار «مش فاهم» في الامتحان',d:'زرار تحت السؤال، الطالب بيدوسه مرتين بس في الامتحان من غير ما يكتب حاجة. بيوصلك في «الامتحانات» وترد عليه وهو جوه صفحة الامتحان. مقفول = الزرار مش بيظهر خالص.',d0:false},
  {k:'practice',g:'exam',n:'وضع التدريب',d:'لسه مش مبني — المفتاح موجود ومالوش أثر دلوقتي',soon:true}
 ];
 function flagRead(v,k,g,d0){const o=(v&&v[g])||{};const x=o[k];return x===undefined||x===null?(d0!==false):x!==false}
@@ -2707,11 +2735,12 @@ function drawExams(){const box=$('#pn-exams');
  const list=ex.filter(e=>f==='all'?!e.m.removed:status(e)===f);
  $('#xl').innerHTML=list.length?list.map(e=>{const s=status(e),m=e.m,rows=examRows(e.id),avg=rows.length?Math.round(rows.reduce((a,b)=>a+b.sc,0)/rows.length):0,gray=s==='sched'||s==='draft'||s==='removed';
   return '<article class="xk" style="--g1:'+(gray?'#8c95aa':e.th[0])+';--g2:'+(gray?'#6b7488':e.th[1])+'"><div class="xk-t"><span class="xk-i">'+(exSvg(e.icon)||'<i class="fas fa-file-pen"></i>')+'</span><span class="pill '+ST[s][1]+'">'+ST[s][0]+'</span></div><b>'+esc(e.title)+'</b><small>'+(e.custom?(KINDS[m.kind||(e.raw&&e.raw.kind)||'mcq']||KINDS.mcq)[0]:'امتحان أساسي')+' · '+e.q+' سؤال · '+e.min+' د'+(m.layout==='grid'?' · 2×2':'')+'</small>'+
-  '<div class="xk-m">'+(+m.opensAt?'<span><i class="fas fa-door-open"></i> '+(s==='sched'?'يفتح ':'فتح ')+esc(fmtWhen(+m.opensAt))+'</span>':'')+(+m.closesAt?'<span><i class="fas fa-lock"></i> '+(s==='ended'?'قفل ':'يقفل ')+esc(fmtWhen(+m.closesAt))+(m.autoDelete===false?'':' (ويتمسح)')+'</span>':'')+'<span><i class="fas fa-users"></i> '+esc(audText(m))+'</span>'+'<span><i class="fas fa-user-check"></i> '+rows.length+' حلّوا'+(rows.length?' · متوسط '+avg+'%':'')+'</span></div>'+
+  '<div class="xk-m">'+(askCount(e.id)?'<button type="button" class="xk-ask" data-xask="'+esc(e.id)+'"><i class="fas fa-hand"></i> '+askCount(e.id)+' مش فاهم</button>':'')+(+m.opensAt?'<span><i class="fas fa-door-open"></i> '+(s==='sched'?'يفتح ':'فتح ')+esc(fmtWhen(+m.opensAt))+'</span>':'')+(+m.closesAt?'<span><i class="fas fa-lock"></i> '+(s==='ended'?'قفل ':'يقفل ')+esc(fmtWhen(+m.closesAt))+(m.autoDelete===false?'':' (ويتمسح)')+'</span>':'')+'<span><i class="fas fa-users"></i> '+esc(audText(m))+'</span>'+'<span><i class="fas fa-user-check"></i> '+rows.length+' حلّوا'+(rows.length?' · متوسط '+avg+'%':'')+'</span></div>'+
   '<div class="xk-a">'+(s==='removed'?'<button class="btn sm m" data-xrs="'+esc(e.id)+'"><i class="fas fa-rotate-left"></i> استرجاع</button>':'<button class="btn sm g" data-xe="'+esc(e.id)+'"><i class="fas fa-pen"></i> تعديل</button>'+(s==='draft'?'<button class="btn sm m" data-xpub="'+esc(e.id)+'">نشر</button>':'<button class="btn sm k" data-xtg="'+esc(e.id)+'">'+(m.open===false?'افتح':'اقفل')+'</button>')+'<button class="btn sm k" data-xdup="'+esc(e.id)+'" title="نسخ"><i class="fas fa-copy"></i></button><button class="btn sm k" data-xres="'+esc(e.id)+'"><i class="fas fa-chart-simple"></i> النتايج</button><button class="btn sm r" data-xd="'+esc(e.id)+'" aria-label="حذف"><i class="fas fa-trash"></i></button>')+'</div></article>'}).join(''):'<div class="empty" style="grid-column:1/-1"><i class="fas fa-file-circle-plus"></i>مفيش امتحانات هنا. اضغط «امتحان جديد».</div>'}
 const gradeName=y=>{const u=Object.values(D.users).find(x=>x.profile&&x.profile.yearId===y);return u&&u.profile.gradeLabel||y};
 function examRows(id){const hs=[];allUids().forEach(u=>{const h=Object.values((D.users[u]||{}).history||{}).filter(y=>y&&y.exId===id).sort((a,b)=>b.time-a.time)[0];if(h)hs.push({u,sc:h.score,h})});return hs.sort((a,b)=>b.sc-a.sc)}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-xe],[data-xd],[data-xtg],[data-xpub],[data-xdup],[data-xres],[data-xrs],[data-xr]');if(!t)return;const d=t.dataset,ex=allExams(),by=id=>ex.find(x=>x.id===id);
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-xe],[data-xd],[data-xtg],[data-xpub],[data-xdup],[data-xres],[data-xrs],[data-xr],[data-xask]');if(!t)return;const d=t.dataset,ex=allExams(),by=id=>ex.find(x=>x.id===id);
+ if(d.xask){askDialog(by(d.xask));return}
  if(d.xe)openWizard(d.xe);
  else if(d.xdup){const e0=by(d.xdup);openWizard(null,e0)}
  else if(d.xtg){const e0=by(d.xtg);ref('exams_meta/'+e0.id+'/open').set(e0.m.open===false).then(()=>toast(e0.m.open===false?'الامتحان اتفتح':'الامتحان اتقفل'))}
@@ -2721,6 +2750,71 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-xe],
  else if(d.xres)resultsDialog(by(d.xres))
  else if(d.xr){if(!confirm('تمسح درجة الطالب عشان يحل الامتحان تاني؟ (السجل بيفضل)'))return;const u={};u['users/'+d.u+'/approved/'+d.xr]=null;u['users/'+d.u+'/pending/'+d.xr]=null;ref('').update(u).then(()=>toast('الطالب يقدر يحله تاني'))}});
 function resultsDialog(e){const rows=examRows(e.id);dialog('<h2>نتايج «'+esc(e.title)+'»</h2>'+(rows.length?rows.map(r=>'<div class="xr">'+avatar(r.u,36)+'<div class="grow"><b>'+esc(info(r.u).name)+'</b><small>'+(r.h.total?r.h.ok+'/'+r.h.total+' صح · ':'')+(r.h.dur?dur(r.h.dur*1000)+' · ':'')+ago(r.h.time)+(r.h.timeout?' · خلص الوقت':'')+'</small></div><span class="pill '+(r.sc>=70?'g':r.sc>=50?'a':'r')+'">'+r.sc+'%</span><button type="button" class="btn sm k" data-xr="'+esc(e.id)+'" data-u="'+esc(r.u)+'"><i class="fas fa-redo"></i> إعادة</button></div>').join(''):'<div class="empty"><i class="fas fa-inbox"></i>لسه ما حدش حل الامتحان ده</div>')+'<div class="row" style="margin-top:14px"><button type="button" class="btn k grow" data-x>إغلاق</button></div>',()=>{})}
+
+/* ───── «مش فاهم»: أسئلة الطلبة + ردود الأستاذ ───────────────── */
+function askItems(exId){const m=(D.askhelp||{})[exId]||{},out=[];
+ Object.keys(m).forEach(u=>{const it=(m[u]||{}).items||{};
+  Object.keys(it).forEach(id=>{const x=it[id]||{};if(!x.k)return;out.push({u:u,id:id,x:x})})});
+ return out}
+function askGroups(exId){const g={};askItems(exId).forEach(o=>{(g[o.x.k]=g[o.x.k]||[]).push(o)});
+ return Object.keys(g).map(k=>{const a=g[k],x=a[0].x,who=new Set(a.map(o=>o.u));
+  return {k:k,n:(+String(k).replace(/^[qh]/,'')||0)+1,q:x.q,h:x.h,
+   rows:a.sort((p,q)=>(+p.x.at||0)-(+q.x.at||0)),who:who.size,
+   open:a.filter(o=>!o.x.r||!o.x.r.t).length,last:Math.max.apply(null,a.map(o=>+o.x.at||0))}})
+ .sort((a,b)=>b.who-a.who||b.last-a.last)}
+function askCount(exId){return askItems(exId).length}
+function askBadge(){const el=$('#bd-ask');if(!el)return;let n=0;
+ Object.keys(D.askhelp||{}).forEach(ex=>askItems(ex).forEach(o=>{if(!o.x.r||!o.x.r.t)n++}));
+ el.textContent=n?String(n>99?'99+':n):''}
+const ASK={d:null,ex:''};
+function askRefresh(){const d=ASK.d;if(!d||!d.isConnected)return;
+ const ae=document.activeElement;if(ae&&d.contains(ae)&&ae.value)return;
+ askFill(d,ASK.ex)}
+function askReply(exId,u,itemId,txt){return ref('askhelp/'+exId+'/'+u+'/items/'+itemId+'/r').set({t:String(txt||'').slice(0,600),at:Date.now()})}
+function askFill(d,exId){const box=$('#aq-body',d);if(!box)return;
+ const g=askGroups(exId);
+ if(!g.length){box.innerHTML='<div class="aq-e">مفيش أسئلة «مش فاهم» على الامتحان ده لحد دلوقتي.</div>';return}
+ const st=$('#aq-sub',d);if(st)st.textContent=g.length+' سؤال · '+g.reduce((a,b)=>a+b.rows.length,0)+' مرة · الأعلى تكراراً فوق';
+ box.innerHTML=g.map(gr=>{
+  const nm=o=>(D.students[o.u]||{}).name||o.x.name||o.u;
+  return '<div class="aq"><div class="aq-h"><b>سؤال '+gr.n+'</b>'+(gr.h?'<span>'+esc(gr.h)+'</span>':'')+
+   '<em>'+gr.who+' طالب'+(gr.open?' · '+gr.open+' مستني رد':'')+'</em></div>'+
+   '<p class="aq-q" dir="auto">'+esc(gr.q||'')+'</p>'+
+   gr.rows.map(o=>'<div class="aq-r"><span class="aq-w">'+esc(nm(o))+'</span><small>'+esc(ago(o.x.at))+'</small>'+
+    '<div class="aq-rp">'+((o.x.r&&o.x.r.t)
+      ? '<span class="aq-done">'+esc(o.x.r.t)+'</span><button type="button" class="btn sm k" data-aqe="'+esc(o.u)+'|'+esc(o.id)+'" data-ex="'+esc(exId)+'"><i class="fas fa-pen"></i></button>'
+      : '<input class="inp" data-aqi="'+esc(o.u)+'|'+esc(o.id)+'" data-ex="'+esc(exId)+'" placeholder="اكتب الرد…"><button type="button" class="btn sm g" data-aqs="'+esc(o.u)+'|'+esc(o.id)+'" data-ex="'+esc(exId)+'">رد</button>')+
+    '</div></div>').join('')+
+   '<div class="aq-all"><input class="inp grow" data-aqall="'+esc(gr.k)+'" data-ex="'+esc(exId)+'" placeholder="رد واحد للكل على السؤال ده…"><button type="button" class="btn sm" data-aqsend="'+esc(gr.k)+'" data-ex="'+esc(exId)+'">رد على الكل</button></div>'+
+  '</div>'}).join('')}
+function askDialog(e){if(!e)return;
+ const d=dialog('<h2>«'+esc(e.title)+'» · مش فاهم</h2><p class="aq-sub" id="aq-sub"></p><div class="aq-list" id="aq-body"></div><div class="row" style="margin-top:14px"><button type="button" class="btn k grow" data-x>إغلاق</button></div>',()=>{});
+ ASK.d=d;ASK.ex=e.id;askFill(d,e.id);
+ const go=async(btn,fn)=>{btn.disabled=true;try{await fn()}catch(err){toast('مش عارف أبعت دلوقتي')}btn.disabled=false};
+ d.addEventListener('click',ev=>{
+  const s=ev.target.closest('[data-aqs]'),al=ev.target.closest('[data-aqsend]'),ed=ev.target.closest('[data-aqe]');
+  if(s){const[U,ID]=s.getAttribute('data-aqs').split('|'),ex=s.getAttribute('data-ex');
+   const inp=$('[data-aqi="'+U+'|'+ID+'"]',d),v=inp?String(inp.value||'').trim():'';
+   if(!v)return toast('اكتب الرد الأول');
+   go(s,()=>askReply(ex,U,ID,v).then(()=>{toast('الرد وصل للطالب');askFill(d,ex)}));return}
+  if(al){const ex=al.getAttribute('data-ex'),k=al.getAttribute('data-aqall');
+   const inp=$('[data-aqall="'+k+'"]',d),v=inp?String(inp.value||'').trim():'';
+   if(!v)return toast('اكتب الرد الأول');
+   const rows=askGroups(ex).find(x=>x.k===k);
+   go(al,async()=>{for(const o of (rows?rows.rows:[])){if(!(o.x.r&&o.x.r.t))await askReply(ex,o.u,o.id,v)}
+    toast('الرد وصل لكل اللي سألوا');askFill(d,ex)});return}
+  if(ed){const[U,ID]=ed.getAttribute('data-aqe').split('|'),ex=ed.getAttribute('data-ex');
+   const rp=ed.closest('.aq-rp'),chip=rp?rp.querySelector('.aq-done'):null,txt=chip?String(chip.textContent||''):'';
+   if(!rp)return;
+   rp.innerHTML='<input class="inp" data-aqi="'+U+'|'+ID+'" data-ex="'+esc(ex)+'" value="'+esc(txt)+'"><button type="button" class="btn sm g" data-aqs="'+U+'|'+ID+'" data-ex="'+esc(ex)+'">رد</button>';
+   const i2=rp.querySelector('input');if(i2){i2.focus();try{i2.setSelectionRange(i2.value.length,i2.value.length)}catch(e){}}
+   return}
+ });
+ d.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const t=ev.target;
+  if(t&&t.matches('[data-aqi],[data-aqall]')){ev.preventDefault();
+   const b=t.matches('[data-aqi]')?$('[data-aqs="'+t.getAttribute('data-aqi')+'"]',d):$('[data-aqsend="'+t.getAttribute('data-aqall')+'"]',d);
+   if(b)b.click()}});
+ d.addEventListener('close',()=>{ASK.d=null;ASK.ex=''})}
 
 /* ───── محرك التحديات (VS) ───── */
 document.head.insertAdjacentHTML('beforeend','<style>'+
