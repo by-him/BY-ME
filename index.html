@@ -2763,27 +2763,69 @@ let RVSEL=null;
 function rvHas(e){return !!(e&&e.m&&e.m.rev&&(e.m.rev.s||e.m.rev.u))}
 function rvList(){return allExams().filter(e=>!e.m.removed)}
 function drawRevs(){const box=$('#pn-revs');
- if(!box.dataset.b){box.dataset.b=1;box.innerHTML='<div class="ph"><div><h1>المراجعات</h1><p>لكل امتحان مراجعة. اختار الامتحان من القايمة، اكتب المراجعة، واحفظ — الطالب بيشوفها قبل ما يبدأ الامتحان.</p></div></div><div class="rv-stats" id="rvst"></div><div class="rv-wrap"><aside class="rv-list" id="rvls"></aside><div id="rved"></div></div>'}
+ if(!box.dataset.b){box.dataset.b=1;box.innerHTML='<div class="ph"><div><h1>المراجعات</h1><p>لكل امتحان مراجعة. اختار الامتحان من القايمة، اكتب المراجعة، واحفظ — الطالب بيشوفها قبل ما يبدأ الامتحان.</p></div></div><div class="rv-stats" id="rvst"></div><div class="rv-wrap"><aside class="rv-list"><div class="rv-lh"><label class="rv-qw"><i class="fas fa-magnifying-glass"></i><input id="rvq" class="rv-q" placeholder="ابحث باسم الامتحان…" autocomplete="off"></label><small id="rvqc"></small></div><div id="rvls"></div></aside><div id="rved"></div></div>'}
  rvPaint()}
 let RVSELDRAWN=null;
 function rvPaint(force){const ex=rvList(),ls=$('#rvls');if(!ls)return;
+ ex.sort((a,b)=>(rvHas(a)?1:0)-(rvHas(b)?1:0)||String(a.title||'').localeCompare(String(b.title||''),'ar'));
  const done=ex.filter(rvHas).length,tot=ex.length;
  const st=[['fa-circle-check',done,'عليها مراجعة','#0e6b50','rgba(47,191,138,.16)'],['fa-hourglass-half',tot-done,'لسه بدون مراجعة','#a9761a','rgba(242,177,52,.2)'],['fa-file-pen',tot,'امتحان في القايمة','#10201b','rgba(16,32,27,.07)']];
  $('#rvst').innerHTML=st.map(x=>'<div class="rv-k"><i class="fas '+x[0]+'" style="background:'+x[4]+';color:'+x[3]+'"></i><div><b>'+x[1]+'</b><span>'+x[2]+'</span></div></div>').join('');
  ls.innerHTML=ex.length?ex.map(e=>{const on=rvHas(e),t=(e.th&&e.th[0])||'#2d5bff',t2=(e.th&&e.th[1])||'#1c3fc4';
   return '<button type="button" class="rv-r'+(RVSEL===e.id?' on':'')+'" data-rv="'+esc(e.id)+'" style="--g1:'+t+';--g2:'+t2+'"><span class="rv-ic">'+(exSvg(e.icon)||'<i class="fas fa-file-pen"></i>')+'</span><span class="grow" style="min-width:0"><b>'+esc(e.title)+'</b><small>'+e.q+' سؤال · '+e.min+' د'+(on&&e.m.rev.at?' · اتحفظت '+ago(+e.m.rev.at):'')+'</small></span><span class="rv-chip '+(on?'on':'off')+'"><i class="fas fa-'+(on?'check':'minus')+'"></i>'+(on?'عليها مراجعة':'بدون مراجعة')+'</span></button>'}).join(''):'<div class="empty"><i class="fas fa-inbox"></i>مفيش امتحانات لسه</div>';
  const ed=$('#rved'),focusIn=!!(ed&&document.activeElement&&ed.contains(document.activeElement));
+ const q=$('#rvq');
+ if(q&&!q.__w){q.__w=1;q.addEventListener('input',()=>{const t=q.value.trim();let n=0;
+  ls.querySelectorAll('.rv-r').forEach(r=>{const hit=!t||r.textContent.indexOf(t)>-1;r.style.display=hit?'':'none';if(hit)n++});
+  const c=$('#rvqc');if(c)c.textContent=t?(n+' من '+ls.querySelectorAll('.rv-r').length):''})}
  if(force||RVSEL!==RVSELDRAWN||!focusIn){RVSELDRAWN=RVSEL;rvEd()}}
+function rvEdHtml(e,r,on,t,t2){
+ const s=esc(r.s||''),u=esc(r.u||''),tt=esc(r.t||'');
+ return '<div class="rved" style="--g1:'+t+';--g2:'+t2+'">'
+  +'<div class="rved-hd"><span class="rved-ic">'+(exSvg(e.icon)||'<i class="fas fa-file-pen"></i>')+'</span>'
+  +'<span class="rved-ht"><small>مراجعة قبل الامتحان</small><b>'+esc(e.title)+'</b></span>'
+  +'<span class="rved-chip '+(on?'on':'off')+'">'+(on?'محفوظة':'فاضية')+'</span></div>'
+  +'<div class="rved-grid"><div class="rved-col">'
+  +'<label class="f">عنوان المراجعة <small style="opacity:.6">(اختياري)</small><input class="inp" id="rv-t" dir="auto" value="'+tt+'" placeholder="راجع امتحان الوحدة الأولى"></label>'
+  +'<div class="rved-lbl"><span>ملخص المراجعة</span><small>## عنوان · - نقطة · 1. ترقيم · **عريض**</small></div>'
+  +'<div class="rved-tools">'
+  +'<button type="button" class="rvt" data-rvins="h"><i class="fas fa-heading"></i>عنوان</button>'
+  +'<button type="button" class="rvt" data-rvins="ul"><i class="fas fa-list-ul"></i>نقطة</button>'
+  +'<button type="button" class="rvt" data-rvins="ol"><i class="fas fa-list-ol"></i>ترقيم</button>'
+  +'<button type="button" class="rvt" data-rvins="b"><i class="fas fa-bold"></i>عريض</button>'
+  +'</div>'
+  +'<textarea class="inp rved-ta" id="rv-s" rows="12" dir="auto" placeholder="اكتب ملخص المراجعة…">'+s+'</textarea>'
+  +'<label class="f">ملف المراجعة (لينك)<input class="inp" id="rv-u" dir="ltr" value="'+u+'" placeholder="https://drive.google.com/..."></label>'
+  +'<div class="rved-up"><label for="rv-file" class="rved-upb"><i class="fas fa-upload"></i> أو ارفع ملف من جهازك</label><input type="file" id="rv-file" accept="application/pdf,image/*" hidden></div>'
+  +'<div class="rved-act"><button type="button" class="btn m" data-rvsave><i class="fas fa-floppy-disk"></i> حفظ المراجعة</button>'
+  +(on?'<button type="button" class="btn k" data-rvclear><i class="fas fa-trash"></i> مسح المراجعة</button>':'')+'</div>'
+  +'</div>'
+  +'<div class="rved-col rved-pv"><div class="rved-pvlbl"><i class="fas fa-eye"></i> كده هتظهر للطالب</div>'
+  +'<div class="rved-pvc"><b id="rvpt">'+esc((r.t||'').trim()||'راجع الامتحان الأول')+'</b>'
+  +'<div class="rved-pvs" id="rvps">'+rvMd(r.s)+'</div>'
+  +'<div class="rved-pvf" id="rvpf" style="display:'+(r.u?'flex':'none')+'"><i class="fas fa-file-lines"></i><span>ملف المراجعة</span></div>'
+  +'</div></div></div></div>'
+}
 function rvEd(){const w=$('#rved');if(!w)return;const e=RVSEL?rvList().find(x=>x.id===RVSEL):null;
- if(!e){w.innerHTML='<div class="rv-ed rv-none"><span class="rv-ni"><i class="fas fa-book-open-reader"></i></span><b>اختار امتحان من القايمة</b><span>هتكتب مراجعته هنا، والطالب هيشوفها قبل ما يبدأ.</span></div>';return}
+ if(!e){w.innerHTML='<div class="rved rved-none"><span class="rved-ni"><i class="fas fa-book-open-reader"></i></span><b>اختار امتحان من القايمة</b><span>هتكتب مراجعته هنا، والطالب هيشوفها قبل ما يبدأ.</span></div>';return}
  const r=e.m.rev||{},on=rvHas(e),t=(e.th&&e.th[0])||'#2d5bff',t2=(e.th&&e.th[1])||'#1c3fc4';
- w.innerHTML='<div class="rv-ed" style="--g1:'+t+';--g2:'+t2+'"><div class="rv-hd"><span class="rv-hi">'+(exSvg(e.icon)||'<i class="fas fa-file-pen"></i>')+'</span><span class="grow" style="min-width:0"><small>المراجعة قبل الامتحان</small><b>'+esc(e.title)+'</b></span><span class="rv-chip '+(on?'on':'off')+' hd">'+(on?'محفوظة':'فاضية')+'</span></div>'+
- '<div class="rv-bd"><div class="rv-fields"><label class="f">ملخص المراجعة<textarea class="inp" id="rv-s" rows="6" dir="auto" placeholder="اكتب ملخص قصير للامتحان. سطر بيبدأ بـ - يبقى نقطة، و ## يبقى عنوان، و **كلمة** تبقى عريضة.">'+esc(r.s||'')+'</textarea></label>'+
- '<label class="f">ملف المراجعة — لينك (درايف مثلًا)<input class="inp" id="rv-u" dir="ltr" value="'+esc(r.u||'')+'" placeholder="https://drive.google.com/..."></label>'+
- '<div class="rv-up"><label for="rv-file" class="rv-upb"><i class="fas fa-upload"></i><span>أو ارفع الملف من جهازك</span></label><input type="file" id="rv-file" accept="application/pdf,image/*" hidden></div><small class="tip rv-tip">اللينك أسهل: بتغيّره وقت ما تحب من غير رفع. لو رفعت ملف، بيتحفظ وبيتحط مكانه نفس اللينك.</small>'+'<label class="f">اسم الزرار اللي الطالب بيشوفه (اختياري)<input class="inp" id="rv-t" dir="auto" value="'+esc(r.t||'')+'" placeholder="مثلاً: راجع امتحان الوحدة الأولى"></label>'+
- '<div class="row" style="gap:10px"><button type="button" class="btn" data-rvsave><i class="fas fa-floppy-disk"></i> حفظ المراجعة</button>'+(on?'<button type="button" class="btn k" data-rvclear><i class="fas fa-trash"></i> مسح المراجعة</button>':'')+'</div>'+
- '</div><div class="rv-pv"><small>كده هتظهر للطالب</small><div class="rv-pvc" style="--g1:'+t+';--g2:'+t2+'"><b id="rvpt">'+esc((r.t||'').trim()||'راجع الامتحان الأول')+'</b><div class="rv-pvs" id="rvps">'+rvMd(r.s)+'</div><div class="rv-pvf" id="rvpf" style="display:'+(r.u?'flex':'none')+'"><i class="fas fa-file-lines"></i><span>ملف المراجعة</span></div></div></div>'+
- '</div></div>'}
+ w.innerHTML=rvEdHtml(e,r,on,t,t2);
+}
+function rvIns(kind){
+ const ta=$('#rv-s'); if(!ta) return;
+ const a=ta.selectionStart||0,b=ta.selectionEnd||0,v=ta.value,sel=v.slice(a,b);
+ let pre='',post='',mid=sel;
+ if(kind==='h') pre='## ';
+ else if(kind==='ul') pre='- ';
+ else if(kind==='ol') pre='1. ';
+ else if(kind==='b'){ pre='**'; post='**'; if(!sel) mid='نص عريض' }
+ ta.value=v.slice(0,a)+pre+mid+post+v.slice(b);
+ ta.focus();
+ const pos=a+pre.length+mid.length+post.length;
+ try{ta.setSelectionRange(pos,pos)}catch(e){}
+ ta.dispatchEvent(new Event('input',{bubbles:true}));
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rvins]');if(!b)return;e.preventDefault();rvIns(b.getAttribute('data-rvins'))});
 async function rvSave(){const id=RVSEL;if(!id)return false;
  const s=($('#rv-s').value||'').trim(),u=($('#rv-u').value||'').trim(),tt=($('#rv-t').value||'').trim();
  if(!s&&!u){toast('اكتب الملخص أو حط لينك الملف الأول');return false}
@@ -5198,6 +5240,52 @@ main{padding-bottom:150px}
   #app>.dock .nv-i.on{padding:6px 2px}
   #app>.dock .nv-i .bd{top:1px;inset-inline-end:4px;min-width:15px;height:15px;font-size:9px;border-width:1.5px}
 }
+
+.rved{background:var(--card,#fff);border:1px solid var(--ln,#e6ebf5);border-radius:20px;overflow:hidden}
+.rved-hd{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--ln,#e6ebf5);background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 6%,transparent),transparent)}
+.rved-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 20px -14px var(--g2)}
+.rved-ht{flex:1;min-width:0}
+.rved-ht small{display:block;font-size:11px;color:var(--mu,#7b86a3);font-weight:700}
+.rved-ht b{display:block;font-size:14.5px;margin-top:2px}
+.rved-chip{flex:none;font-size:11px;font-weight:800;padding:5px 11px;border-radius:99px}
+.rved-chip.on{background:color-mix(in srgb,#19c39a 16%,transparent);color:#0f8f70}
+.rved-chip.off{background:color-mix(in srgb,#94a3b8 18%,transparent);color:#64748b}
+.rved-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.rved-col{padding:16px}
+.rved-pv{border-inline-start:1px solid var(--ln,#e6ebf5);background:color-mix(in srgb,#f5f7fc 70%,transparent)}
+body.dark .rved-pv{background:rgba(255,255,255,.02)}
+.rved-lbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 0 6px}
+.rved-lbl span{font-size:12.5px;font-weight:800}
+.rved-lbl small{font-size:10.5px;color:var(--mu,#7b86a3);direction:ltr}
+.rved-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.rvt{display:inline-flex;align-items:center;gap:6px;font:700 11.5px inherit;padding:7px 11px;border-radius:10px;background:color-mix(in srgb,var(--g1) 8%,transparent);color:var(--g1);border:1px solid color-mix(in srgb,var(--g1) 22%,transparent);cursor:pointer}
+.rvt:hover{background:color-mix(in srgb,var(--g1) 14%,transparent)}
+.rved-ta{width:100%;min-height:190px;resize:vertical;line-height:1.9;font-size:13.5px;border-radius:12px}
+.rved-up{margin:10px 0 0}
+.rved-upb{display:inline-flex;align-items:center;gap:8px;font:700 12px inherit;padding:9px 13px;border-radius:11px;border:1px dashed color-mix(in srgb,var(--g1) 35%,transparent);color:var(--g1);cursor:pointer}
+.rved-act{display:flex;gap:8px;margin-top:14px}
+.rved-pvlbl{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:var(--mu,#7b86a3);margin-bottom:9px}
+.rved-pvc{background:#0b1020;border-radius:18px;padding:16px;color:#fff;min-height:210px}
+.rved-pvc>b{display:block;font-size:15px;margin-bottom:10px;color:#fff}
+.rved-pvs{font-size:12.5px;line-height:1.9;color:#cfd6ea;max-height:320px;overflow:auto}
+.rved-pvs .pv-h{font-weight:800;color:#fff;margin:12px 0 6px;font-size:13px}
+.rved-pvs .pv-h:first-child{margin-top:0}
+.rved-pvs .pv-p{margin:0 0 8px}
+.rved-pvs .pv-b{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px}
+.rved-pvs .pv-b i{width:5px;height:5px;border-radius:50%;background:var(--g1);margin-top:9px;flex:none}
+.rved-pvs .pv-n{flex:none;width:16px;height:16px;border-radius:5px;display:grid;place-items:center;font-size:10px;font-weight:800;background:color-mix(in srgb,var(--g1) 60%,transparent);color:#fff;margin-top:3px}
+.rved-pvf{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:12px}
+.rved-none{display:flex;flex-direction:column;align-items:center;gap:8px;padding:38px 20px;text-align:center;color:var(--mu,#7b86a3)}
+.rved-ni{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--g1) 10%,transparent);color:var(--g1)}
+@media(max-width:900px){.rved-grid{grid-template-columns:1fr}.rved-pv{border-inline-start:0;border-top:1px solid var(--ln,#e6ebf5)}}
+
+.rv-list{max-height:calc(100vh - 260px);overflow:auto}
+.rv-lh{position:sticky;top:0;z-index:2;padding:6px 6px 10px;background:linear-gradient(180deg,var(--card,#fff) 70%,transparent);display:flex;align-items:center;gap:8px}
+.rv-qw{flex:1;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;border:1px solid var(--ln,#e6ebf5);background:color-mix(in srgb,#f5f7fc 60%,transparent)}
+.rv-qw i{font-size:12px;color:var(--mu,#7b86a3)}
+.rv-q{flex:1;border:0;background:none;outline:0;font:600 12.5px inherit;color:var(--tx,#12203a)}
+.rv-q::placeholder{color:var(--mu,#9aa3b8);font-weight:600}
+#rvqc{font-size:11px;color:var(--mu,#7b86a3);font-weight:700;flex:none}
 </style>
 </body></html>
 
