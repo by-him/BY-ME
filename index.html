@@ -5289,66 +5289,68 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
 </style>
 <style id="adm-css">
 /* ═══════ لوحة الأدمن: مكان جديد بيتحكم في كل حاجة (لوحة المعلم + موقع الطالب) ═══════ */
-#adm{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--ink);display:none;flex-direction:column;direction:rtl}
+#adm{position:fixed;inset:0;z-index:900;background:#080b10;color:#e8f0fa;display:none;flex-direction:column;direction:rtl}
 #adm.on{display:flex}
-#adm .adm-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,22px);background:var(--ink);color:#fff}
+#adm .adm-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,22px);background:#090d13;border-bottom:1px solid rgba(255,255,255,.075)}
 #adm .adm-top .br{display:flex;align-items:center;gap:10px;min-width:0}
-#adm .adm-top .br i{width:34px;height:34px;border-radius:11px;background:var(--lime);color:var(--ink);display:grid;place-items:center;font-style:normal;font-weight:800;transform:rotate(-6deg);flex:none}
-#adm .adm-top .br b{display:block;font-size:13px;line-height:1.3}
-#adm .adm-top .br small{display:block;font-size:11px;color:#b9cfc4}
-#adm .adm-out{flex:none;height:36px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:7px}
+#adm .adm-top .br i{width:34px;height:34px;border-radius:11px;background:#38bdf8;color:#00121c;display:grid;place-items:center;font-style:normal;font-weight:800;transform:rotate(-6deg);flex:none}
+#adm .adm-top .br b{display:block;font-size:13px;line-height:1.3;color:#e8f0fa}
+#adm .adm-top .br small{display:block;font-size:11px;color:#8795ab}
+#adm .adm-out{flex:none;height:36px;padding:0 14px;border-radius:12px;background:#161e2b;color:#e8f0fa;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.075)}
 #adm .adm-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px clamp(12px,3vw,22px) 70px}
 #adm .adm-wrap{max-width:760px;margin:0 auto}
-#adm .adm-ph{padding:16px 18px;border-radius:24px;background:linear-gradient(135deg,var(--ink),#173a2f);color:#fff;box-shadow:0 24px 44px -26px rgba(16,32,27,.75)}
-#adm .adm-ph h1{font-size:23px;font-weight:800;line-height:1.35}
-#adm .adm-ph p{font-size:12.5px;color:#cfe0d7;margin-top:4px;line-height:1.7}
-#adm .adm-sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-#adm .adm-sum span{background:rgba(255,255,255,.12);border-radius:12px;padding:7px 12px;font-size:12px;font-weight:700}
-#adm .adm-card{background:var(--card);border:1px solid #ebe5d6;border-radius:var(--r);box-shadow:var(--sh);margin-top:14px;overflow:hidden}
-#adm .adm-ch{padding:13px 14px;border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;gap:10px}
-#adm .adm-ch b{font-size:14px;font-weight:800}
-#adm .adm-ch small{display:block;font-size:11.5px;color:var(--mu);font-weight:600;line-height:1.6}
-#adm .adm-ch .n{flex:none;font-size:11.5px;font-weight:800;color:var(--b);background:#eaf4ef;border-radius:999px;padding:4px 10px}
-#adm .adm-g{padding:9px 14px;font-size:11.5px;font-weight:800;color:var(--mu);background:#f8f5ec;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+#adm .adm-ph{padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#0f151e,#0d2436 70%,#123043);border:1px solid rgba(255,255,255,.15);box-shadow:0 18px 40px -28px #000}
+#adm .adm-ph h1{font-size:23px;font-weight:800;line-height:1.35;color:#fff}
+#adm .adm-ph p{font-size:12.5px;color:#b9c7da;margin-top:4px;line-height:1.75}
+#adm .adm-sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#adm .adm-sum span{background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.28);color:#9ad9f8;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:700}
+#adm .adm-card{background:#090d13;border:1px solid rgba(255,255,255,.075);border-radius:20px;margin-top:14px;overflow:hidden}
+#adm .adm-ch{padding:13px 14px;border-bottom:1px solid rgba(255,255,255,.075);display:flex;align-items:center;justify-content:space-between;gap:10px}
+#adm .adm-ch b{font-size:14px;font-weight:800;color:#e8f0fa}
+#adm .adm-ch small{display:block;font-size:11.5px;color:#8795ab;font-weight:600;line-height:1.65}
+#adm .adm-ch .n{flex:none;font-size:11.5px;font-weight:800;color:#9ad9f8;background:rgba(56,189,248,.13);border-radius:999px;padding:4px 10px}
+#adm .adm-g{padding:9px 14px;font-size:11.5px;font-weight:800;color:#8795ab;background:#0f151e;border-top:1px solid rgba(255,255,255,.075);border-bottom:1px solid rgba(255,255,255,.075)}
 #adm .adm-card .adm-g:first-of-type{border-top:0}
-#adm .ad-r{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--ln)}
+#adm .ad-r{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.075)}
 #adm .ad-r:last-child{border-bottom:0}
 #adm .ad-r .tx{flex:1;min-width:0}
-#adm .ad-r .tx b{display:block;font-size:13.5px;font-weight:700;line-height:1.45}
-#adm .ad-r .tx small{display:block;font-size:11.5px;color:var(--mu);line-height:1.6;margin-top:1px}
-#adm .ad-r .st{font-size:11px;font-weight:800;color:var(--mu);flex:none}
-#adm .ad-r .st.off{color:#c23a28}
-#adm .ad-t{flex:none;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;position:relative;background:#c9d0e0;transition:background .18s}
-#adm .ad-t.on{background:#19c39a}
-#adm .ad-t i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .18s}
+#adm .ad-r .tx b{display:block;font-size:13.5px;font-weight:700;line-height:1.45;color:#e8f0fa}
+#adm .ad-r .tx small{display:block;font-size:11.5px;color:#8795ab;line-height:1.65;margin-top:1px}
+#adm .ad-r .st{font-size:11px;font-weight:800;color:#8795ab;flex:none}
+#adm .ad-r .st.off{color:#fb7185}
+#adm .ad-t{flex:none;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;position:relative;background:rgba(255,255,255,.16);transition:background .18s}
+#adm .ad-t.on{background:#34d399}
+#adm .ad-t i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:left .18s}
 #adm .ad-t.on i{left:25px}
 #adm .ad-t[disabled]{opacity:.4;cursor:default}
-#adm .ad-lock{flex:none;font-size:11px;font-weight:800;color:var(--mu);background:#f0ece0;border-radius:999px;padding:4px 10px}
-#adm .adm-foot{padding:14px 4px 0;font-size:11.5px;color:var(--mu);line-height:1.8}
-#adm .adm-foot code{font-family:ui-monospace,monospace;direction:ltr;display:inline-block;background:#efeade;border-radius:6px;padding:1px 6px}
-#adm .adm-toast{position:fixed;inset-inline:0;bottom:18px;margin-inline:auto;width:max-content;max-width:calc(100vw - 28px);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:12.5px;font-weight:700;box-shadow:0 16px 30px -14px #000a;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:2}
+#adm .ad-lock{flex:none;font-size:11px;font-weight:800;color:#8795ab;background:rgba(255,255,255,.07);border-radius:999px;padding:4px 10px}
+#adm .adm-foot{padding:14px 4px 0;font-size:11.5px;color:#8795ab;line-height:1.9}
+#adm .adm-foot code{font-family:ui-monospace,monospace;direction:ltr;display:inline-block;background:rgba(255,255,255,.07);border-radius:6px;padding:1px 6px;color:#9ad9f8}
+#adm .adm-toast{position:fixed;inset-inline:0;bottom:18px;margin-inline:auto;width:max-content;max-width:calc(100vw - 28px);background:#161e2b;color:#e8f0fa;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 16px;font-size:12.5px;font-weight:700;box-shadow:0 16px 30px -14px #000;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:2}
 #adm .adm-toast.on{opacity:1;transform:none}
 /* بوابة الكود */
-#adm .adm-gate{max-width:420px;margin:8vh auto 0;background:var(--card);border:1px solid #ebe5d6;border-radius:26px;padding:24px 22px;box-shadow:var(--sh);text-align:center}
-#adm .adm-gate .mk{width:56px;height:56px;border-radius:18px;margin:0 auto 12px;background:var(--lime);color:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:800;transform:rotate(-6deg)}
-#adm .adm-gate h2{font-size:19px;font-weight:800}
-#adm .adm-gate p{font-size:12.5px;color:var(--mu);margin:4px 0 16px;line-height:1.7}
-#adm .adm-gate input{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--ln);background:#f7f3ea;text-align:center;font-size:22px;letter-spacing:.3em;direction:ltr}
-#adm .adm-gate input:focus{outline:0;border-color:var(--b);background:#fff;box-shadow:0 0 0 4px rgba(14,107,80,.14)}
-#adm .adm-gate .er{min-height:18px;font-size:12px;font-weight:700;color:#c23a28;margin-top:8px}
-#adm .adm-gate .btn{width:100%;margin-top:6px}
+#adm .adm-gate{max-width:420px;margin:8vh auto 0;background:#090d13;border:1px solid rgba(255,255,255,.075);border-radius:24px;padding:24px 22px;box-shadow:0 24px 50px -30px #000;text-align:center}
+#adm .adm-gate .mk{width:56px;height:56px;border-radius:18px;margin:0 auto 12px;background:#38bdf8;color:#00121c;display:grid;place-items:center;font-size:24px;font-weight:800;transform:rotate(-6deg)}
+#adm .adm-gate h2{font-size:19px;font-weight:800;color:#e8f0fa}
+#adm .adm-gate p{font-size:12.5px;color:#8795ab;margin:4px 0 16px;line-height:1.75}
+#adm .adm-gate input{width:100%;height:54px;border-radius:16px;border:1.5px solid rgba(255,255,255,.15);background:#0f151e;color:#e8f0fa;text-align:center;font-size:22px;letter-spacing:.3em;direction:ltr}
+#adm .adm-gate input:focus{outline:0;border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.16)}
+#adm .adm-gate .er{min-height:18px;font-size:12px;font-weight:700;color:#fb7185;margin-top:8px}
+#adm .adm-gate .btn{width:100%;margin-top:6px;height:48px;border-radius:14px;background:#38bdf8;color:#00121c;font-weight:800;font-size:15px}
 /* مدخل الأدمن في شاشة الدخول */
-#adm-entry{margin-top:14px;padding-top:10px;border-top:1px dashed var(--ln)}
+#adm-entry{margin-top:14px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.15)}
 #adm-entry .adm-codebox{margin-top:6px}
 #adm-entry .adm-codebox input{height:48px;font-size:20px;letter-spacing:.28em;direction:ltr}
-#adm-entry .adm-err{min-height:16px;font-size:11.5px;font-weight:700;color:#c23a28;margin-top:6px}
-#app .top .me .adm-topbtn{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#eaf1ec;color:var(--ink);font-size:14px;flex:none;margin-inline-end:2px}
-#app .top .me .adm-topbtn:hover{background:#dfeae3}
+#adm-entry .adm-err{min-height:16px;font-size:11.5px;font-weight:700;color:#fb7185;margin-top:6px}
+/* أيقونة الأدمن في البار العلوي */
+#app .top .me .adm-topbtn{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#161e2b;color:#e8f0fa;font-size:14px;flex:none;border:1px solid rgba(255,255,255,.075)}
 
 </style>
 <script id="adm-js">
 /* ═══════ لوحة الأدمن — كل مفاتيح المعلم والطالب في مكان واحد ═══════
    المدخل: كود الأدمن من شاشة الدخول (أو #admin). مفيش حساب ومفيش إيميل.
+   قايمة التابات بتتقرا من الدوم نفسه: الدوك + كل اللي جوه شيت «المزيد»،
+   فمهما كان البيلد اللي شغال، القايمة بتيجي منه ومش ممكن تنقص.
    المفاتيح بتتخزن في نود جديد: omar_data/settings/admin
    مفاتيح الطالب بتتخزن في نفس مكانها القديم: omar_data/settings/student
    أي مفتاح مش متسجّل = شغّال زي ما هو دلوقتي (fail-open). */
@@ -5359,30 +5361,29 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   var SKEY = 'byhim_admin';
   var DB = firebase.database();
 
-  /* ───── كتالوج تابات لوحة المعلم ───── */
-  var TAB_ROWS = [
-    { id: 'home', n: 'الرئيسية', d: 'ملخص اليوم: آخر النتائج والطلبة والمطلوب', g: 'الأساس', lock: true },
-    { id: 'monitor', n: 'المراقبة المباشرة', d: 'كاميرات الطلبة لايف وإدارة الدخول للامتحان', g: 'الأساس' },
-    { id: 'students', n: 'الطلاب', d: 'كارت لكل طالب: درجاته وولي أمره وواتساب', g: 'الأساس' },
-    { id: 'exams', n: 'الامتحانات', d: 'بناء الامتحانات ونشرها وفتحها للطلبة', g: 'الأساس' },
-    { id: 'grade', n: 'التصحيح', d: 'تصحيح المقالي وتأكيد الدرجات', g: 'الشغل اليومي' },
-    { id: 'map', n: 'خريطة الفصل', d: 'جدول الطلبة × الامتحانات بألوان الدرجات', g: 'الطلاب' },
-    { id: 'att', n: 'الحضور', d: 'حضور وغياب الطلبة', g: 'الطلاب' },
-    { id: 'revs', n: 'المراجعات', d: 'المراجعات المربوطة بالوحدات قبل الامتحان', g: 'الأساس' },
-    { id: 'timer', n: 'مؤقت الامتحان', d: 'مؤقت الامتحان الحي', g: 'الامتحانات' },
-    { id: 'archive', n: 'أرشيف الامتحانات', d: 'الامتحانات المقفولة وأسئلتها', g: 'الامتحانات' },
-    { id: 'chall', n: 'محرك التحديات', d: 'تحديات VS بين طالبين', g: 'الامتحانات' },
-    { id: 'lect', n: 'المحاضرات', d: 'رفع المحاضرات وترتيب الوحدات', g: 'المحتوى' },
-    { id: 'ads', n: 'إعلانات السلايدر', d: 'إعلانات بتظهر في سلايدر الطالب', g: 'المحتوى' },
-    { id: 'msg', n: 'رسائل وإعلانات', d: 'رسالة واحدة لكل الطلبة', g: 'التواصل' },
-    { id: 'cheat', n: 'مراقبة الغش', d: 'سجل الخروج من الامتحان والطرد', g: 'المراقبة' },
-    { id: 'chat', n: 'الشات', d: 'شات مباشر مع الطلبة', g: 'التواصل' },
-    { id: 'calls', n: 'المكالمات', d: 'مكالمات من اللوحة', g: 'التواصل' },
-    { id: 'push', n: 'الإشعارات', d: 'إشعارات الموبايل للطلبة', g: 'التواصل' },
-    { id: 'settings', n: 'الإعدادات', d: 'وضع تسجيل الطالب والثيم وباقي الإعدادات', g: 'النظام' },
-    { id: 'flags', n: 'مفاتيح الطلاب', d: 'مفاتيح الطالب من جوه اللوحة', g: 'النظام' }
-  ];
-  var TAB_GROUPS = ['الأساس', 'الطلاب', 'الشغل اليومي', 'الامتحانات', 'المحتوى', 'المراقبة', 'التواصل', 'النظام'];
+  /* وصف قصير للتابات المعروفة — أي تاب مش هنا بيظهر باسمه بس */
+  var DESC = {
+    home: 'ملخص اليوم: النتائج والطلبة والمطلوب',
+    monitor: 'كاميرات الطلبة لايف وإدارة الدخول للامتحان',
+    students: 'كارت لكل طالب: درجاته وولي أمره وواتساب',
+    exams: 'بناء الامتحانات ونشرها وفتحها للطلبة',
+    grade: 'تصحيح المقالي وتأكيد الدرجات',
+    map: 'جدول الطلبة × الامتحانات بألوان الدرجات',
+    att: 'حضور وغياب الطلبة',
+    revs: 'المراجعات المربوطة بالوحدات قبل الامتحان',
+    timer: 'مؤقت الامتحان الحي',
+    archive: 'الامتحانات المقفولة وأسئلتها',
+    chall: 'تحديات VS بين طالبين',
+    lect: 'رفع المحاضرات وترتيب الوحدات',
+    ads: 'إعلانات بتظهر في سلايدر الطالب',
+    msg: 'رسالة واحدة لكل الطلبة',
+    cheat: 'سجل الخروج من الامتحان والطرد',
+    chat: 'شات مباشر مع الطلبة',
+    calls: 'مكالمات من اللوحة',
+    push: 'إشعارات الموبايل للطلبة',
+    settings: 'وضع تسجيل الطالب والثيم وباقي الإعدادات',
+    flags: 'مفاتيح الطالب من جوه اللوحة'
+  };
 
   /* مفاتيح الطالب: بنستخدم نفس الكتالوج اللي في تبويب «مفاتيح الطلاب» لو موجود */
   var STU_FALLBACK = [
@@ -5402,6 +5403,9 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   ];
 
   var S = { tabs: {}, loaded: false, readErr: false, student: null, stuErr: false, authed: false };
+  var TAB_ROWS = [];   /* بتتملي من الدوم */
+  var TAB_GROUPS = [];
+  var KNOWN = {};
 
   function $(s, r) { return (r || document).querySelector(s) }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)) }
@@ -5411,6 +5415,43 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     })
   }
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e }
+
+  /* ───── قراءة التابات من الدوم: الدوك + شيت المزيد ───── */
+  function scanTabs() {
+    var found = [];
+    function add(node, group) {
+      var id = node.getAttribute('data-p');
+      if (!id || id === 'more') return;
+      if (found.some(function (x) { return x.id === id })) return;
+      var sp = node.querySelector('span');
+      var name = sp ? sp.textContent.trim() : id;
+      found.push({ id: id, n: name || id, d: DESC[id] || '', g: group, lock: id === 'home' });
+    }
+    var dock = $('.dock');
+    if (dock) $$('.nv-i[data-p]', dock).forEach(function (b) { add(b, 'الدوك') });
+    $$('#msheet .msheet-g').forEach(function (g) {
+      var t = $('small', g);
+      var gname = t ? t.textContent.trim() : 'المزيد';
+      $$('.nv-i[data-p]', g).forEach(function (b) { add(b, gname) });
+    });
+    /* أي تاب خارج الاتنين */
+    $$('.nv-i[data-p]').forEach(function (b) { add(b, 'أخرى') });
+    return found;
+  }
+  function ensureTabs(force) {
+    if (force) { TAB_ROWS = []; TAB_GROUPS = []; KNOWN = {} }
+    var found = scanTabs();
+    if (!found.length) return TAB_ROWS.length > 0;
+    /* لو لقينا تابات أكتر من اللي عندنا (زي ما الشيت بيتبني بعد الدخول) نعيد الترتيب من الأول */
+    if (found.length !== TAB_ROWS.length) { TAB_ROWS = []; TAB_GROUPS = []; KNOWN = {} }
+    found.forEach(function (r) {
+      if (!KNOWN[r.id]) {
+        KNOWN[r.id] = 1; TAB_ROWS.push(r);
+        if (TAB_GROUPS.indexOf(r.g) < 0) TAB_GROUPS.push(r.g)
+      }
+    });
+    return true
+  }
 
   /* ───── الحالة ───── */
   function tabOn(id) { return S.tabs[id] !== false }
@@ -5429,6 +5470,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
 
   /* ───── تطبيق المفاتيح على واجهة اللوحة ───── */
   function applyTabs() {
+    ensureTabs();
     TAB_ROWS.forEach(function (r) {
       if (r.lock) return;
       var on = tabOn(r.id);
@@ -5446,14 +5488,11 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     } catch (e) {}
   }
 
-  var KNOWN = {};
-  TAB_ROWS.forEach(function (r) { KNOWN[r.id] = 1 });
-
   function guardGo() {
     var g = window.go;
     if (!g || g.__admGuard) return;
     var w = function (id) {
-      if (id && (!KNOWN[id] || !tabOn(id))) id = 'home';
+      if (id && (KNOWN[id] ? !tabOn(id) : true)) id = 'home';
       return g.call(this, id)
     };
     w.__admGuard = 1;
@@ -5476,7 +5515,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   /* ───── الكتابة ───── */
   function toastAdm(msg, bad) {
     var t = $('#adm-toast'); if (!t) return;
-    t.textContent = msg; t.style.color = bad ? '#ffd9d3' : '#eafff6';
+    t.textContent = msg; t.style.color = bad ? '#ffd9d3' : '';
     t.classList.add('on');
     clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on') }, 2400)
   }
@@ -5526,6 +5565,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     if (!gate || !con) return;
     gate.hidden = S.authed; con.hidden = !S.authed;
     if (!S.authed) return;
+    ensureTabs();
 
     var tabsOn = TAB_ROWS.filter(function (r) { return tabOn(r.id) }).length;
     var srows = stuRows();
@@ -5534,7 +5574,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
       '<span>' + tabsOn + ' من ' + TAB_ROWS.length + ' تابات شغالة</span>' +
       '<span>' + stuOnN + ' من ' + srows.length + ' مفاتيح طالب شغالة</span>';
 
-    var h = '<div class="adm-ch"><div><b>تابات لوحة المعلم</b><small>المفتاح المقفول بيشيل التاب من الدوك ومن «المزيد» خالص</small></div><span class="n">' + tabsOn + '/' + TAB_ROWS.length + '</span></div>';
+    var h = '<div class="adm-ch"><div><b>تابات لوحة المعلم</b><small>المفتاح المقفول بيشيل التاب من مكانه — من الدوك ومن «المزيد»</small></div><span class="n">' + tabsOn + '/' + TAB_ROWS.length + '</span></div>';
     TAB_GROUPS.forEach(function (g) {
       var rows = TAB_ROWS.filter(function (r) { return r.g === g });
       if (!rows.length) return;
@@ -5563,7 +5603,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     S.authed = !forceGate && session();
     d.classList.add('on');
     document.documentElement.style.overflow = 'hidden';
-    paint();
+    ensureTabs(true); paint();
     if (!S.authed) { var i = $('#adm-code'); if (i) { i.value = ''; setTimeout(function () { i.focus() }, 60) } }
   }
   function close() {
@@ -5617,7 +5657,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
       return
     }
     $('#adm-er').textContent = '';
-    setSession(true); S.authed = true; paint();
+    setSession(true); S.authed = true; ensureTabs(); paint();
   }
 
   /* ───── مدخل الأدمن في شاشة الدخول ───── */
@@ -5662,11 +5702,12 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     watch();
     hookLogin();
     hookTop();
-    /* لوحة المعلم بتتبني بعد الدخول — نطبّق المفاتيح بعد ما الدوك يتملي */
+    ensureTabs();
+    /* لوحة المعلم بتتبني بعد الدخول — نقرا التابات تاني بعد ما الدوك والشيت يتملوا */
     var B0 = window.BYProctorBoot;
     window.BYProctorBoot = function () {
       var r; try { r = B0 && B0.apply(this, arguments) } catch (e) {}
-      try { applyTabs() } catch (e) {}
+      try { ensureTabs(true); applyTabs() } catch (e) {}
       return r
     };
     if (location.hash === '#admin') open(false);
@@ -5680,5 +5721,4 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
 
 </script>
 </body></html>
-
 
