@@ -2328,7 +2328,7 @@ const FLAG_ROWS=[
  {k:'leaderboard',g:'features',n:'لوحة الصدارة',d:'سلايد ترتيب الفصل بالمعدل جوه السلايدر، بأسماء أولى بس'},
  {k:'countdown',g:'features',n:'العدّاد على الكارت',d:'«يفتح بعد 01:14:32» بدل تاريخ ثابت'},
  {k:'lectures',g:'features',n:'المحاضرات مفتوحة للطلاب',d:'مفتوح: الطالب يدخل المحاضرات من تبويب المحاضرات. مقفول: التبويب بيقول «المحاضرات مقفولة» ومفيش دخول.',d0:false},
- {k:'lectnav',g:'features',n:'زرار التنقل بين المحاضرات والامتحانات',d:'الزرار اللي جوّ المحاضرات وبيرجّع الطالب للامتحانات. مقفول = بيتشال من الشاشة.',d0:true},
+ {k:'lectnav',g:'features',n:'بار التنقل بين المحاضرات والامتحانات',d:'البار اللي بين المحاضرات والامتحانات — جوّ المحاضرات وعلى شاشة الامتحانات. مقفول = بيتشال من الشاشتين خالص.',d0:true},
  {k:'wakelock',g:'exam',n:'الشاشة تفضل صاحية في الامتحان',d:'تمنع قفل الموبايل اللي بيطرد الطالب من الامتحان'},
  {k:'askhelp',g:'exam',n:'زرار «مش فاهم» في الامتحان',d:'زرار تحت السؤال، الطالب بيدوسه مرتين بس في الامتحان من غير ما يكتب حاجة. بيوصلك في «الامتحانات» وترد عليه وهو جوه صفحة الامتحان. مقفول = الزرار مش بيظهر خالص.',d0:false},
  {k:'rev',g:'features',n:'«راجع الأول» قبل الامتحان',d:'لما الطالب يدوس على امتحان، تطلعله شاشة فيها اختيارين: يدخل الامتحان على طول، أو يراجع الوحدة الأول (ملخص + ملف + دروس). بيشتغل للامتحانات المربوطة بوحدة من تبويب «الأساسيات»، والمراجعة بتتكتب في الوحدة من صفحة المحاضرات. مقفول = الاختيار مش بيظهر خالص.',d0:false},
@@ -5287,5 +5287,398 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
 .rv-q::placeholder{color:var(--mu,#9aa3b8);font-weight:600}
 #rvqc{font-size:11px;color:var(--mu,#7b86a3);font-weight:700;flex:none}
 </style>
+<style id="adm-css">
+/* ═══════ لوحة الأدمن: مكان جديد بيتحكم في كل حاجة (لوحة المعلم + موقع الطالب) ═══════ */
+#adm{position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--ink);display:none;flex-direction:column;direction:rtl}
+#adm.on{display:flex}
+#adm .adm-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,22px);background:var(--ink);color:#fff}
+#adm .adm-top .br{display:flex;align-items:center;gap:10px;min-width:0}
+#adm .adm-top .br i{width:34px;height:34px;border-radius:11px;background:var(--lime);color:var(--ink);display:grid;place-items:center;font-style:normal;font-weight:800;transform:rotate(-6deg);flex:none}
+#adm .adm-top .br b{display:block;font-size:13px;line-height:1.3}
+#adm .adm-top .br small{display:block;font-size:11px;color:#b9cfc4}
+#adm .adm-out{flex:none;height:36px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:7px}
+#adm .adm-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px clamp(12px,3vw,22px) 70px}
+#adm .adm-wrap{max-width:760px;margin:0 auto}
+#adm .adm-ph{padding:16px 18px;border-radius:24px;background:linear-gradient(135deg,var(--ink),#173a2f);color:#fff;box-shadow:0 24px 44px -26px rgba(16,32,27,.75)}
+#adm .adm-ph h1{font-size:23px;font-weight:800;line-height:1.35}
+#adm .adm-ph p{font-size:12.5px;color:#cfe0d7;margin-top:4px;line-height:1.7}
+#adm .adm-sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#adm .adm-sum span{background:rgba(255,255,255,.12);border-radius:12px;padding:7px 12px;font-size:12px;font-weight:700}
+#adm .adm-card{background:var(--card);border:1px solid #ebe5d6;border-radius:var(--r);box-shadow:var(--sh);margin-top:14px;overflow:hidden}
+#adm .adm-ch{padding:13px 14px;border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;gap:10px}
+#adm .adm-ch b{font-size:14px;font-weight:800}
+#adm .adm-ch small{display:block;font-size:11.5px;color:var(--mu);font-weight:600;line-height:1.6}
+#adm .adm-ch .n{flex:none;font-size:11.5px;font-weight:800;color:var(--b);background:#eaf4ef;border-radius:999px;padding:4px 10px}
+#adm .adm-g{padding:9px 14px;font-size:11.5px;font-weight:800;color:var(--mu);background:#f8f5ec;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+#adm .adm-card .adm-g:first-of-type{border-top:0}
+#adm .ad-r{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--ln)}
+#adm .ad-r:last-child{border-bottom:0}
+#adm .ad-r .tx{flex:1;min-width:0}
+#adm .ad-r .tx b{display:block;font-size:13.5px;font-weight:700;line-height:1.45}
+#adm .ad-r .tx small{display:block;font-size:11.5px;color:var(--mu);line-height:1.6;margin-top:1px}
+#adm .ad-r .st{font-size:11px;font-weight:800;color:var(--mu);flex:none}
+#adm .ad-r .st.off{color:#c23a28}
+#adm .ad-t{flex:none;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;position:relative;background:#c9d0e0;transition:background .18s}
+#adm .ad-t.on{background:#19c39a}
+#adm .ad-t i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .18s}
+#adm .ad-t.on i{left:25px}
+#adm .ad-t[disabled]{opacity:.4;cursor:default}
+#adm .ad-lock{flex:none;font-size:11px;font-weight:800;color:var(--mu);background:#f0ece0;border-radius:999px;padding:4px 10px}
+#adm .adm-foot{padding:14px 4px 0;font-size:11.5px;color:var(--mu);line-height:1.8}
+#adm .adm-foot code{font-family:ui-monospace,monospace;direction:ltr;display:inline-block;background:#efeade;border-radius:6px;padding:1px 6px}
+#adm .adm-toast{position:fixed;inset-inline:0;bottom:18px;margin-inline:auto;width:max-content;max-width:calc(100vw - 28px);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:12.5px;font-weight:700;box-shadow:0 16px 30px -14px #000a;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:2}
+#adm .adm-toast.on{opacity:1;transform:none}
+/* بوابة الكود */
+#adm .adm-gate{max-width:420px;margin:8vh auto 0;background:var(--card);border:1px solid #ebe5d6;border-radius:26px;padding:24px 22px;box-shadow:var(--sh);text-align:center}
+#adm .adm-gate .mk{width:56px;height:56px;border-radius:18px;margin:0 auto 12px;background:var(--lime);color:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:800;transform:rotate(-6deg)}
+#adm .adm-gate h2{font-size:19px;font-weight:800}
+#adm .adm-gate p{font-size:12.5px;color:var(--mu);margin:4px 0 16px;line-height:1.7}
+#adm .adm-gate input{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--ln);background:#f7f3ea;text-align:center;font-size:22px;letter-spacing:.3em;direction:ltr}
+#adm .adm-gate input:focus{outline:0;border-color:var(--b);background:#fff;box-shadow:0 0 0 4px rgba(14,107,80,.14)}
+#adm .adm-gate .er{min-height:18px;font-size:12px;font-weight:700;color:#c23a28;margin-top:8px}
+#adm .adm-gate .btn{width:100%;margin-top:6px}
+/* مدخل الأدمن في شاشة الدخول */
+#adm-entry{margin-top:14px;padding-top:10px;border-top:1px dashed var(--ln)}
+#adm-entry .adm-codebox{margin-top:6px}
+#adm-entry .adm-codebox input{height:48px;font-size:20px;letter-spacing:.28em;direction:ltr}
+#adm-entry .adm-err{min-height:16px;font-size:11.5px;font-weight:700;color:#c23a28;margin-top:6px}
+#app .top .me .adm-topbtn{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#eaf1ec;color:var(--ink);font-size:14px;flex:none;margin-inline-end:2px}
+#app .top .me .adm-topbtn:hover{background:#dfeae3}
+
+</style>
+<script id="adm-js">
+/* ═══════ لوحة الأدمن — كل مفاتيح المعلم والطالب في مكان واحد ═══════
+   المدخل: كود الأدمن من شاشة الدخول (أو #admin). مفيش حساب ومفيش إيميل.
+   المفاتيح بتتخزن في نود جديد: omar_data/settings/admin
+   مفاتيح الطالب بتتخزن في نفس مكانها القديم: omar_data/settings/student
+   أي مفتاح مش متسجّل = شغّال زي ما هو دلوقتي (fail-open). */
+(function () {
+  'use strict';
+  var R = 'omar_data';
+  var CODE = '334';
+  var SKEY = 'byhim_admin';
+  var DB = firebase.database();
+
+  /* ───── كتالوج تابات لوحة المعلم ───── */
+  var TAB_ROWS = [
+    { id: 'home', n: 'الرئيسية', d: 'ملخص اليوم: آخر النتائج والطلبة والمطلوب', g: 'الأساس', lock: true },
+    { id: 'monitor', n: 'المراقبة المباشرة', d: 'كاميرات الطلبة لايف وإدارة الدخول للامتحان', g: 'الأساس' },
+    { id: 'students', n: 'الطلاب', d: 'كارت لكل طالب: درجاته وولي أمره وواتساب', g: 'الأساس' },
+    { id: 'exams', n: 'الامتحانات', d: 'بناء الامتحانات ونشرها وفتحها للطلبة', g: 'الأساس' },
+    { id: 'grade', n: 'التصحيح', d: 'تصحيح المقالي وتأكيد الدرجات', g: 'الشغل اليومي' },
+    { id: 'map', n: 'خريطة الفصل', d: 'جدول الطلبة × الامتحانات بألوان الدرجات', g: 'الطلاب' },
+    { id: 'att', n: 'الحضور', d: 'حضور وغياب الطلبة', g: 'الطلاب' },
+    { id: 'revs', n: 'المراجعات', d: 'المراجعات المربوطة بالوحدات قبل الامتحان', g: 'الأساس' },
+    { id: 'timer', n: 'مؤقت الامتحان', d: 'مؤقت الامتحان الحي', g: 'الامتحانات' },
+    { id: 'archive', n: 'أرشيف الامتحانات', d: 'الامتحانات المقفولة وأسئلتها', g: 'الامتحانات' },
+    { id: 'chall', n: 'محرك التحديات', d: 'تحديات VS بين طالبين', g: 'الامتحانات' },
+    { id: 'lect', n: 'المحاضرات', d: 'رفع المحاضرات وترتيب الوحدات', g: 'المحتوى' },
+    { id: 'ads', n: 'إعلانات السلايدر', d: 'إعلانات بتظهر في سلايدر الطالب', g: 'المحتوى' },
+    { id: 'msg', n: 'رسائل وإعلانات', d: 'رسالة واحدة لكل الطلبة', g: 'التواصل' },
+    { id: 'cheat', n: 'مراقبة الغش', d: 'سجل الخروج من الامتحان والطرد', g: 'المراقبة' },
+    { id: 'chat', n: 'الشات', d: 'شات مباشر مع الطلبة', g: 'التواصل' },
+    { id: 'calls', n: 'المكالمات', d: 'مكالمات من اللوحة', g: 'التواصل' },
+    { id: 'push', n: 'الإشعارات', d: 'إشعارات الموبايل للطلبة', g: 'التواصل' },
+    { id: 'settings', n: 'الإعدادات', d: 'وضع تسجيل الطالب والثيم وباقي الإعدادات', g: 'النظام' },
+    { id: 'flags', n: 'مفاتيح الطلاب', d: 'مفاتيح الطالب من جوه اللوحة', g: 'النظام' }
+  ];
+  var TAB_GROUPS = ['الأساس', 'الطلاب', 'الشغل اليومي', 'الامتحانات', 'المحتوى', 'المراقبة', 'التواصل', 'النظام'];
+
+  /* مفاتيح الطالب: بنستخدم نفس الكتالوج اللي في تبويب «مفاتيح الطلاب» لو موجود */
+  var STU_FALLBACK = [
+    { k: 'paper', g: 'features', n: 'ورقة الإجابة', d: 'زرار ورقة الإجابة على شاشة النتيجة' },
+    { k: 'bank', g: 'features', n: 'بنك أخطائي', d: 'كل سؤال غلطته في مكان واحد' },
+    { k: 'badges', g: 'features', n: 'أوسمة', d: 'كارت الأوسمة في صفحة الطالب' },
+    { k: 'week', g: 'features', n: 'تقرير الأسبوع', d: 'آخر 7 أيام: محاولات ومتوسط' },
+    { k: 'leaderboard', g: 'features', n: 'لوحة الصدارة', d: 'سلايد ترتيب الفصل' },
+    { k: 'countdown', g: 'features', n: 'العدّاد على الكارت', d: 'الوقت الباقي لفتح الامتحان' },
+    { k: 'lectures', g: 'features', n: 'المحاضرات مفتوحة للطلاب', d: 'مقفول = تبويب المحاضرات مقفول' },
+    { k: 'lectnav', g: 'features', n: 'بار التنقل بين المحاضرات والامتحانات', d: 'مقفول = بيتشال من الشاشتين' },
+    { k: 'rev', g: 'features', n: '«راجع الأول» قبل الامتحان', d: 'اختيار المراجعة قبل الدخول' },
+    { k: 'studentTheme', g: 'features', n: 'سويتش الثيم للطالب', d: 'الطالب يبدّل فاتح/دارك' },
+    { k: 'wakelock', g: 'exam', n: 'الشاشة تفضل صاحية في الامتحان', d: 'تمنع قفل الموبايل' },
+    { k: 'askhelp', g: 'exam', n: 'زرار «مش فاهم» في الامتحان', d: 'الطالب يسأل والأستاذ يرد' },
+    { k: 'practice', g: 'exam', n: 'وضع التدريب', d: 'لسه مش مبني — المفتاح من غير أثر', soon: true }
+  ];
+
+  var S = { tabs: {}, loaded: false, readErr: false, student: null, stuErr: false, authed: false };
+
+  function $(s, r) { return (r || document).querySelector(s) }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)) }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    })
+  }
+  function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e }
+
+  /* ───── الحالة ───── */
+  function tabOn(id) { return S.tabs[id] !== false }
+  function stuRows() {
+    if (typeof FLAG_ROWS !== 'undefined' && Array.isArray(FLAG_ROWS)) {
+      return FLAG_ROWS.map(function (r) { return { k: r.k, g: r.g, n: r.n, d: r.d, soon: !!r.soon } })
+    }
+    return STU_FALLBACK
+  }
+  function stuOn(row) {
+    var v = S.student || {};
+    var o = (v[row.g]) || {}, x = o[row.k];
+    if (x === undefined || x === null) return true;   /* زي الطالب بالظبط: الناقص = شغّال */
+    return x !== false
+  }
+
+  /* ───── تطبيق المفاتيح على واجهة اللوحة ───── */
+  function applyTabs() {
+    TAB_ROWS.forEach(function (r) {
+      if (r.lock) return;
+      var on = tabOn(r.id);
+      $$('.nv-i[data-p="' + r.id + '"]').forEach(function (b) { b.style.display = on ? '' : 'none' })
+    });
+    /* جوه «المزيد»: أي مجموعة فضيت كلها تتشال */
+    $$('#msheet .msheet-g').forEach(function (g) {
+      var grid = $('.msheet-grid', g);
+      var vis = grid ? $$('.nv-i', grid).some(function (c) { return c.style.display !== 'none' }) : false;
+      g.style.display = vis ? '' : 'none';
+    });
+    /* لو التاب المفتوح اتقفل، نرجع للرئيسية */
+    try {
+      if (typeof PANEL !== 'undefined' && PANEL && PANEL !== 'home' && !tabOn(PANEL) && window.go) window.go('home')
+    } catch (e) {}
+  }
+
+  var KNOWN = {};
+  TAB_ROWS.forEach(function (r) { KNOWN[r.id] = 1 });
+
+  function guardGo() {
+    var g = window.go;
+    if (!g || g.__admGuard) return;
+    var w = function (id) {
+      if (id && (!KNOWN[id] || !tabOn(id))) id = 'home';
+      return g.call(this, id)
+    };
+    w.__admGuard = 1;
+    window.go = w;
+  }
+
+  /* ───── قراءة الإعدادات ───── */
+  function watch() {
+    DB.ref(R + '/settings/admin').on('value', function (s) {
+      var v = s.val() || {};
+      S.tabs = v.tabs || {};
+      S.loaded = true; S.readErr = false;
+      applyTabs(); paint();
+    }, function () { S.loaded = true; S.readErr = true; applyTabs(); paint() });
+    DB.ref(R + '/settings/student').on('value', function (s) {
+      S.student = s.val() || {}; S.stuErr = false; paint();
+    }, function () { S.stuErr = true; paint() });
+  }
+
+  /* ───── الكتابة ───── */
+  function toastAdm(msg, bad) {
+    var t = $('#adm-toast'); if (!t) return;
+    t.textContent = msg; t.style.color = bad ? '#ffd9d3' : '#eafff6';
+    t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on') }, 2400)
+  }
+  function writeTab(id, on) {
+    var up = {};
+    up['settings/admin/tabs/' + id] = !!on;
+    up['settings/admin/at'] = Date.now();
+    up['settings/admin/by'] = 'admin';
+    DB.ref(R).update(up).then(function () {
+      toastAdm(on ? 'المفتاح اتفتح' : 'المفتاح اتقفل')
+    }).catch(function () { toastAdm('محصلش حفظ، جرّب تاني', 1); paint() })
+  }
+  function writeStu(row, on) {
+    var up = {};
+    up['settings/student/' + row.g + '/' + row.k] = !!on;
+    up['settings/student/updatedAt'] = Date.now();
+    up['settings/student/updatedBy'] = 'admin';
+    DB.ref(R).update(up).then(function () {
+      toastAdm(on ? 'المفتاح اتفتح' : 'المفتاح اتقفل')
+    }).catch(function () { toastAdm('محصلش حفظ، جرّب تاني', 1); paint() })
+  }
+
+  /* ───── رسم اللوحة ───── */
+  function rowsHTML(rows) {
+    return rows.map(function (r) {
+      if (r.lock) {
+        return '<div class="ad-r"><div class="tx"><b>' + esc(r.n) + '</b><small>' + esc(r.d) + '</small></div>' +
+          '<span class="ad-lock">دايمًا مفتوح</span></div>'
+      }
+      var on = tabOn(r.id);
+      return '<div class="ad-r"><div class="tx"><b>' + esc(r.n) + '</b><small>' + esc(r.d) + '</small></div>' +
+        '<span class="st' + (on ? '' : ' off') + '">' + (on ? 'شغّال' : 'مقفول') + '</span>' +
+        '<button type="button" class="ad-t' + (on ? ' on' : '') + '" data-adm-tab="' + esc(r.id) + '" data-on="' + (on ? '1' : '0') + '" aria-label="' + esc(r.n) + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"><i></i></button></div>'
+    }).join('')
+  }
+  function stuHTML(rows) {
+    return rows.map(function (r) {
+      var on = stuOn(r);
+      return '<div class="ad-r"><div class="tx"><b>' + esc(r.n) + '</b><small>' + esc(r.d) + '</small></div>' +
+        '<span class="st' + (on ? '' : ' off') + '">' + (on ? 'شغّال' : 'مقفول') + '</span>' +
+        '<button type="button" class="ad-t' + (on ? ' on' : '') + '" data-adm-stu="' + esc(r.k) + '" data-g="' + esc(r.g) + '" data-on="' + (on ? '1' : '0') + '"' + (r.soon ? ' disabled' : '') + ' role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(r.n) + '"><i></i></button></div>'
+    }).join('')
+  }
+
+  function paint() {
+    var gate = $('#adm-gate'), con = $('#adm-console');
+    if (!gate || !con) return;
+    gate.hidden = S.authed; con.hidden = !S.authed;
+    if (!S.authed) return;
+
+    var tabsOn = TAB_ROWS.filter(function (r) { return tabOn(r.id) }).length;
+    var srows = stuRows();
+    var stuOnN = srows.filter(function (r) { return stuOn(r) }).length;
+    $('#adm-sum').innerHTML =
+      '<span>' + tabsOn + ' من ' + TAB_ROWS.length + ' تابات شغالة</span>' +
+      '<span>' + stuOnN + ' من ' + srows.length + ' مفاتيح طالب شغالة</span>';
+
+    var h = '<div class="adm-ch"><div><b>تابات لوحة المعلم</b><small>المفتاح المقفول بيشيل التاب من الدوك ومن «المزيد» خالص</small></div><span class="n">' + tabsOn + '/' + TAB_ROWS.length + '</span></div>';
+    TAB_GROUPS.forEach(function (g) {
+      var rows = TAB_ROWS.filter(function (r) { return r.g === g });
+      if (!rows.length) return;
+      h += '<div class="adm-g">' + esc(g) + '</div>' + rowsHTML(rows);
+    });
+    $('#adm-c-tabs').innerHTML = h;
+
+    var h2 = '<div class="adm-ch"><div><b>موقع الطالب</b><small>نفس مفاتيح تبويب «مفاتيح الطلاب» — اللي بيقفله هنا بيختفي من شاشة الطالب</small></div><span class="n">' + stuOnN + '/' + srows.length + '</span></div>';
+    [['features', 'مفاتيح عامة'], ['exam', 'جوه الامتحان']].forEach(function (grp) {
+      var rows = srows.filter(function (r) { return r.g === grp[0] });
+      if (!rows.length) return;
+      h2 += '<div class="adm-g">' + grp[1] + '</div>' + stuHTML(rows);
+    });
+    $('#adm-c-stu').innerHTML = h2;
+
+    var foot = 'المفاتيح بتتخزن في <code>omar_data/settings/admin/tabs</code> — ومفاتيح الطالب في <code>omar_data/settings/student</code>. أي مفتاح مش متسجّل = شغّال.';
+    if (S.readErr) foot = '⚠️ مش قادر أقرا مفاتيح الأدمن دلوقتي — كل حاجة شغالة بالوضع الافتراضي.';
+    if (S.stuErr) foot += '<br>⚠️ مش قادر أقرا مفاتيح الطالب.';
+    $('#adm-foot').innerHTML = foot;
+  }
+
+  /* ───── فتح/قفل اللوحة ───── */
+  function open(forceGate) {
+    build();
+    var d = $('#adm'); if (!d) return;
+    S.authed = !forceGate && session();
+    d.classList.add('on');
+    document.documentElement.style.overflow = 'hidden';
+    paint();
+    if (!S.authed) { var i = $('#adm-code'); if (i) { i.value = ''; setTimeout(function () { i.focus() }, 60) } }
+  }
+  function close() {
+    var d = $('#adm'); if (!d) return;
+    d.classList.remove('on');
+    document.documentElement.style.overflow = '';
+    try { if (location.hash === '#admin') location.hash = '' } catch (e) {}
+  }
+  function session() { try { return sessionStorage.getItem(SKEY) === '1' } catch (e) { return false } }
+  function setSession(v) { try { v ? sessionStorage.setItem(SKEY, '1') : sessionStorage.removeItem(SKEY) } catch (e) {} }
+
+  function build() {
+    if ($('#adm')) return;
+    var d = el('div'); d.id = 'adm';
+    d.innerHTML =
+      '<header class="adm-top"><div class="br"><i>A</i><div><b>BY HIM</b><small>لوحة الأدمن</small></div></div>' +
+      '<button type="button" class="adm-out" id="adm-out"><i class="fas fa-right-from-bracket"></i> خروج</button></header>' +
+      '<div class="adm-body"><div class="adm-wrap">' +
+      '<div class="adm-gate" id="adm-gate"><div class="mk">A</div><h2>كود الأدمن</h2>' +
+      '<p>الدخول بكود الأدمن بس — مفيش إيميل ولا باسورد.</p>' +
+      '<input id="adm-code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="•••" aria-label="كود الأدمن">' +
+      '<div class="er" id="adm-er"></div><button type="button" class="btn" id="adm-enter">دخول</button></div>' +
+      '<div id="adm-console" hidden><div class="adm-ph"><h1>الأدمن</h1><p>من هنا بتتحكم في كل حاجة: تابات لوحة المعلم وحاجات موقع الطالب، كلهم بمفتاح واحد لكل حاجة. اللي بتقفله بيختفي من مكانه، واللي بتفتحه بيرجع زي ما كان.</p><div class="adm-sum" id="adm-sum"></div></div>' +
+      '<div class="adm-card" id="adm-c-tabs"></div><div class="adm-card" id="adm-c-stu"></div>' +
+      '<div class="adm-foot" id="adm-foot"></div></div>' +
+      '</div></div><div class="adm-toast" id="adm-toast"></div>';
+    document.body.appendChild(d);
+
+    $('#adm-out').onclick = function () { setSession(false); close() };
+    $('#adm-enter').onclick = tryCode;
+    $('#adm-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode() });
+    d.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-adm-tab],[data-adm-stu]') : null;
+      if (!t) return;
+      var on = t.getAttribute('data-on') === '1';
+      if (t.hasAttribute('data-adm-tab')) writeTab(t.getAttribute('data-adm-tab'), !on);
+      else {
+        var k = t.getAttribute('data-adm-stu'), g = t.getAttribute('data-g');
+        var row = stuRows().filter(function (r) { return r.k === k && r.g === g })[0];
+        if (row) writeStu(row, !on)
+      }
+    });
+  }
+
+  function tryCode() {
+    var inp = $('#adm-code'); if (!inp) return;
+    var v = String(inp.value || '').replace(/[^0-9]/g, '');
+    if (v !== CODE) {
+      $('#adm-er').textContent = 'الكود غلط';
+      inp.value = ''; inp.focus();
+      return
+    }
+    $('#adm-er').textContent = '';
+    setSession(true); S.authed = true; paint();
+  }
+
+  /* ───── مدخل الأدمن في شاشة الدخول ───── */
+  function hookLogin() {
+    var card = document.querySelector('#login .lg-card-in');
+    if (!card || $('#adm-entry')) return;
+    var box = el('div'); box.id = 'adm-entry';
+    box.innerHTML = '<button type="button" class="lk" id="adm-open">دخول الأدمن</button>' +
+      '<div class="adm-codebox hide" id="adm-codebox">' +
+      '<input id="adm-code0" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="•••" aria-label="كود الأدمن">' +
+      '<div class="adm-err" id="adm-err0"></div>' +
+      '<button type="button" class="go" id="adm-go0" style="height:48px;font-size:15px">دخول</button></div>';
+    card.appendChild(box);
+    $('#adm-open').onclick = function () {
+      var b = $('#adm-codebox'); b.classList.toggle('hide');
+      if (!b.classList.contains('hide')) setTimeout(function () { $('#adm-code0').focus() }, 60)
+    };
+    $('#adm-go0').onclick = function () {
+      var inp = $('#adm-code0');
+      var v = String(inp.value || '').replace(/[^0-9]/g, '');
+      if (v !== CODE) { $('#adm-err0').textContent = 'الكود غلط'; inp.value = ''; inp.focus(); return }
+      $('#adm-err0').textContent = '';
+      setSession(true); open(false)
+    };
+    $('#adm-code0').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#adm-go0').click() });
+  }
+
+  /* ───── مدخل صغير في البار العلوي للوحة (اختصار للأدمن) ───── */
+  function hookTop() {
+    var me = document.querySelector('#app .top .me');
+    if (!me || $('#adm-top')) return;
+    var b = el('button', 'adm-topbtn', '<i class="fas fa-user-shield"></i>');
+    b.id = 'adm-top'; b.type = 'button';
+    b.title = 'الأدمن'; b.setAttribute('aria-label', 'الأدمن');
+    b.onclick = function () { open(false) };
+    me.insertBefore(b, me.firstChild);
+  }
+
+  /* ───── تشغيل ───── */
+  function boot() {
+    guardGo();
+    watch();
+    hookLogin();
+    hookTop();
+    /* لوحة المعلم بتتبني بعد الدخول — نطبّق المفاتيح بعد ما الدوك يتملي */
+    var B0 = window.BYProctorBoot;
+    window.BYProctorBoot = function () {
+      var r; try { r = B0 && B0.apply(this, arguments) } catch (e) {}
+      try { applyTabs() } catch (e) {}
+      return r
+    };
+    if (location.hash === '#admin') open(false);
+  }
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#admin') open(false);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
 </body></html>
+
 
