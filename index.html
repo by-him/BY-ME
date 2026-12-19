@@ -5519,15 +5519,18 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   }
   function ensureTile() {
     var sh = document.getElementById('msheet'); if (!sh) return;
-    if (sh.querySelector('[data-p="' + TID + '"]')) return;
     var grid = groupGrid('النظام'); if (!grid) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'nv-i'; b.setAttribute('data-p', TID);
-    b.innerHTML = '<i class="fas fa-user-shield"></i><span>مفاتيح المعلم</span>';
+    var b = sh.querySelector('[data-p="' + TID + '"]'), made = false;
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button'; b.className = 'nv-i'; b.setAttribute('data-p', TID);
+      b.innerHTML = '<i class="fas fa-user-shield"></i><span>مفاتيح المعلم</span>';
+      grid.appendChild(b); made = true
+    }
+    /* المكان الثابت: جنب «مفاتيح الطلاب» على طول */
     var flags = grid.querySelector('[data-p="flags"]');
-    if (flags && flags.parentNode === grid) grid.insertBefore(b, flags.nextSibling);
-    else grid.appendChild(b);
-    ensureTabs(true); applyTabs()
+    if (flags && b.previousElementSibling !== flags) grid.insertBefore(b, flags.nextSibling);
+    if (made) { ensureTabs(true); applyTabs() }
   }
   function ensurePage() {
     if ($('#pn-' + TID)) return;
