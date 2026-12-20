@@ -5798,6 +5798,11 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     var b = $('#ad2-psave'); if (b) b.onclick = savePass;
     var n2 = $('#ad2-pn2');
     if (n2) n2.addEventListener('keydown', function (e) { if (e.key === 'Enter') savePass() });
+    /* الخطأ بيظهر بعد محاولة فاشلة بس، وأول ما يعدّل أي خانة بيتشال */
+    ['#ad2-pc', '#ad2-pn', '#ad2-pn2'].forEach(function (sel) {
+      var f = $(sel);
+      if (f) f.addEventListener('input', function () { perr('') });
+    });
   }
   var pbusy = false;
   function passDone(msg) {
