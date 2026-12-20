@@ -5518,6 +5518,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     return null
   }
   function ensureTile() {
+    if (!isTeacher()) return;
     var sh = document.getElementById('msheet'); if (!sh) return;
     var grid = groupGrid('النظام'); if (!grid) return;
     var b = sh.querySelector('[data-p="' + TID + '"]'), made = false;
@@ -5574,6 +5575,12 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   function setSession(v) { try { v ? sessionStorage.setItem(SKEY, '1') : sessionStorage.removeItem(SKEY) } catch (e) {} }
 
   /* ───── القراءة ───── */
+  /* ───── بوابة المكان: مفاتيح المعلم جوه جلسة المعلم بس ───── */
+  var CODE_WORKER = 'https://by-him-code.omarkakrotot.workers.dev';
+  function isTeacher() {
+    try { return !!(auth && auth.currentUser && auth.currentUser.uid === TEACHER_UID) } catch (e) { return false }
+  }
+
   /* settings/* مقفولة على المعلم، والقراءة بتحصل قبل ما الدخول يخلص —
      فالفشل هنا معناه «لسه مش داخل»، مش «مفيش حساب». */
   var WATCHING = false;
@@ -5609,7 +5616,10 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   function hookAuth() {
     try {
       if (typeof auth === 'undefined' || !auth || !auth.onAuthStateChanged) return;
-      auth.onAuthStateChanged(function (u) { if (u) reloadAuth(2) })
+      auth.onAuthStateChanged(function (u) {
+        if (!u) { syncMode(); return }
+        reloadAuth(2); hookTop(); ensureTile(); syncMode()
+      })
     } catch (e) {}
   }
 
@@ -5638,12 +5648,10 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
 
   /* ───── رسم الصفحة ───── */
   function syncMode() {
-    if (S.authed && S.authLoaded && !S.authErr && !S.auth) { S.authed = false; setSession(false) }
-    /* قراءة مرفوضة ≠ مفيش حساب: شاشة «أول مرة» بتظهر بس لما القراءة تنجح وتلاقي نود فاضي */
-    var m = !S.authLoaded ? 'wait'
-      : (S.authed ? 'console'
-        : (S.authErr ? 'retry'
-          : (S.auth ? 'login' : 'setup')));
+    /* جوه جلسة المعلم بس: مفيش شاشة إعداد ولا دخول أدمن من هنا،
+       والقراءة المرفوضة بتعرض «جرّب تاني» مش «أول مرة». */
+    var m = !isTeacher() ? 'locked'
+      : (!S.authLoaded ? 'wait' : (S.authErr ? 'retry' : 'console'));
     if (m !== S.mode) { S.mode = m; S.err = ''; paintPage() }
     else paintCode()
   }
@@ -5651,7 +5659,8 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   function paintPage() {
     var host = $('#ad2'); if (!host) return;
     ensureTabs();
-    if (S.authed) {
+    if (!isTeacher()) { host.innerHTML = lockedHTML(); return }
+    if (S.mode === 'console') {
       host.innerHTML = consoleHTML();
       paintConsole(); paintCode(); paintPass();
       bindConsole();
@@ -5661,6 +5670,11 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     if (S.mode === 'login') { host.innerHTML = loginHTML(); bindGate(); return }
     if (S.mode === 'retry') { host.innerHTML = retryHTML(); bindGate(); return }
     host.innerHTML = '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>بقرا بيانات المكان…</p></div>'
+  }
+
+  function lockedHTML() {
+    return '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>المكان ده بيتفتح جوه جلسة المعلم بس.</p></div>' +
+      '<div class="ad2-card ad2-gate"><div class="ad2-gh"><i class="fas fa-lock"></i><div><b>مقفول</b><small>سجّل دخول المعلم الأول، وبعدها افتح مفاتيح المعلم. مفيش أي حاجة هنا بتتفتح من برّه الجلسة.</small></div></div></div>'
   }
 
   function setupHTML() {
@@ -5767,56 +5781,65 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
       .catch(function () { toast('محصلش حفظ، جرّب تاني', 1) })
   }
 
-  /* ───── تغيير باسورد الأدمن ───── */
+  /* ───── تغيير باسورد الأدمن — بكود دخول المعلم ───── */
   function perr(msg) { var e = $('#ad2-per'); if (e) e.textContent = msg }
   function paintPass() {
     var host = $('#ad2-c-pass'); if (!host || S.mode !== 'console') return;
-    var a = S.auth, has = !!(a && a.hash);
-    host.innerHTML = '<div class="ad2-ch"><div><b>تغيير باسورد الأدمن</b><small>نفس الحساب اللي بتفتح بيه المكان ده. بيتكتب هاش جديد في نفس النود، ومفيش أي حاجة تانية بتتغير.</small></div><span class="n">' + (has ? esc(String(a.email || '—')) : 'مش متسجّل') + '</span></div>' +
-      (has ? '<div class="ad2-gate">' +
-        '<label class="ad2-lb">الباسورد الحالي</label><input class="ad2-in" id="ad2-pc" type="password" dir="ltr" autocomplete="current-password" placeholder="الباسورد الحالي">' +
-        '<label class="ad2-lb">الباسورد الجديد</label><input class="ad2-in" id="ad2-pn" type="password" dir="ltr" autocomplete="new-password" placeholder="8 حروف على الأقل">' +
-        '<label class="ad2-lb">الباسورد الجديد تاني</label><input class="ad2-in" id="ad2-pn2" type="password" dir="ltr" autocomplete="new-password" placeholder="نفس الباسورد">' +
-        '<div class="ad2-er" id="ad2-per"></div>' +
-        '<button type="button" class="ad2-btn" id="ad2-psave">حفظ الباسورد الجديد</button>' +
-        '<p class="ad2-tip">مفيش استرجاع: لو الباسورد الحالي مش متأكد منه، متحفظش.</p></div>'
-        : '<div class="ad2-note">مفيش حساب أدمن متسجّل — اعمله من شاشة أول مرة.</div>');
+    var a = S.auth || {};
+    var who = a.email ? String(a.email) : (a.hash ? 'متسجّل' : 'مش متسجّل');
+    host.innerHTML = '<div class="ad2-ch"><div><b>تغيير باسورد الأدمن</b><small>بكود دخول المعلم، مش بالباسورد القديم. الكود بيتأكد من السيرفر قبل أي كتابة.</small></div><span class="n">' + esc(who) + '</span></div>' +
+      '<div class="ad2-gate">' +
+      '<label class="ad2-lb">كود دخول المعلم</label><input class="ad2-in" id="ad2-pc" dir="ltr" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="الكود">' +
+      '<label class="ad2-lb">الباسورد الجديد</label><input class="ad2-in" id="ad2-pn" type="password" dir="ltr" autocomplete="new-password" placeholder="8 حروف على الأقل">' +
+      '<label class="ad2-lb">الباسورد الجديد تاني</label><input class="ad2-in" id="ad2-pn2" type="password" dir="ltr" autocomplete="new-password" placeholder="نفس الباسورد">' +
+      '<div class="ad2-er" id="ad2-per"></div>' +
+      '<button type="button" class="ad2-btn" id="ad2-psave">حفظ الباسورد الجديد</button>' +
+      '<p class="ad2-tip">الكود هو نفس كود دخول المعلم، وعليه حد للمحاولات على السيرفر. الباسورد الجديد بيتخزن هاش PBKDF2 في <code>settings/admin/auth</code> بس.</p></div>';
     var b = $('#ad2-psave'); if (b) b.onclick = savePass;
     var n2 = $('#ad2-pn2');
     if (n2) n2.addEventListener('keydown', function (e) { if (e.key === 'Enter') savePass() });
   }
-  var ptries = 0;
+  var pbusy = false;
+  function passDone(msg) {
+    pbusy = false;
+    var btn = $('#ad2-psave');
+    if (btn) { btn.disabled = false; btn.textContent = 'حفظ الباسورد الجديد' }
+    if (msg) perr(msg)
+  }
   function savePass() {
-    if (S.busy) return;
-    var a = S.auth;
-    if (!a || !a.hash) { perr('مفيش حساب أدمن متسجّل'); return }
-    if (Date.now() < lockUntil) { perr('استنى شوية وجرب تاني'); return }
-    var c = String(($('#ad2-pc') || {}).value || ''), n1 = String(($('#ad2-pn') || {}).value || ''), n2 = String(($('#ad2-pn2') || {}).value || '');
-    if (!c) { perr('اكتب الباسورد الحالي'); return }
+    if (pbusy) return;
+    var code = String(($('#ad2-pc') || {}).value || '').replace(/[^0-9]/g, '');
+    var n1 = String(($('#ad2-pn') || {}).value || '');
+    var n2 = String(($('#ad2-pn2') || {}).value || '');
+    if (!code) { perr('اكتب كود دخول المعلم'); return }
     if (n1.length < 8) { perr('الباسورد الجديد 8 حروف على الأقل'); return }
     if (n1 !== n2) { perr('الباسوردين الجديدين مش زي بعض'); return }
     if (!(window.crypto && window.crypto.subtle)) { perr('المتصفح ده مش بيدعم التشفير'); return }
-    S.busy = true; perr('');
-    hashPass(c, a.salt, +a.iter || ITER).then(function (h) {
-      if (!same(h, a.hash)) {
-        S.busy = false; ptries++;
-        if (ptries >= 5) { lockUntil = Date.now() + 30000; ptries = 0; perr('محاولات كتير — استنى 30 ثانية') }
-        else perr('الباسورد الحالي غلط');
-        return
-      }
-      var salt = b64(window.crypto.getRandomValues(new Uint8Array(16)));
-      return hashPass(n1, salt, ITER).then(function (h2) {
-        return DB.ref(R + '/settings/admin/auth').update({
-          alg: 'PBKDF2-SHA256', iter: ITER, salt: salt, hash: h2, at: Date.now()
-        })
-      }).then(function () {
-        S.busy = false; ptries = 0; lockUntil = 0;
-        toast('الباسورد اتغير');
-        DB.ref(R + '/settings/admin/auth').once('value').then(function (s) {
-          var v = s.val(); if (v) { S.auth = v; paintPass() }
-        }).catch(function () { paintPass() })
+    if (!isTeacher()) { perr('المكان ده جوه جلسة المعلم بس'); return }
+    pbusy = true; perr('');
+    var btn = $('#ad2-psave');
+    if (btn) { btn.disabled = true; btn.textContent = 'بيتأكد من الكود…' }
+    fetch(CODE_WORKER, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
+      .then(function (r) {
+        if (!r || !r.ok) {
+          passDone(r && (r.status === 429 || r.status === 403) ? 'محاولات كتير — استنى شوية وجرب تاني' : 'الكود غلط — ولو جرّبت كتير استنى ربع ساعة');
+          return null
+        }
+        return r.json()
       })
-    }).catch(function () { S.busy = false; perr('محصلش حفظ — جرّب تاني') })
+      .then(function (j) {
+        if (!j) return null;
+        if (!j.token) { passDone('الكود مش صح'); return null }
+        var salt = b64(window.crypto.getRandomValues(new Uint8Array(16)));
+        return hashPass(n1, salt, ITER).then(function (h) {
+          var at = Date.now();
+          return DB.ref(R + '/settings/admin/auth').update({ alg: 'PBKDF2-SHA256', iter: ITER, salt: salt, hash: h, at: at }).then(function () {
+            S.auth = { email: (S.auth && S.auth.email) || '', alg: 'PBKDF2-SHA256', iter: ITER, salt: salt, hash: h, at: at };
+            passDone(''); toast('الباسورد اتغير'); paintPass()
+          })
+        })
+      })
+      .catch(function () { passDone('محصلش حفظ — جرّب تاني') })
   }
 
   /* ───── الأحداث ───── */
@@ -5903,7 +5926,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
           return
         }
         if (e.target.closest && e.target.closest('#ad2-out')) {
-          setSession(false); S.authed = false; S.mode = ''; syncMode()
+          try { window.go('home') } catch (er) {}
         }
       });
     }
@@ -5912,7 +5935,9 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   /* ───── اختصار في البار العلوي ───── */
   function hookTop() {
     var me = document.querySelector('#app .top .me');
-    if (!me || $('#adm-top')) return;
+    if (!me) return;
+    if (!isTeacher()) { var old = $('#adm-top'); if (old) old.remove(); return }
+    if ($('#adm-top')) return;
     var b = document.createElement('button');
     b.className = 'adm-topbtn'; b.id = 'adm-top'; b.type = 'button';
     b.title = 'مفاتيح المعلم'; b.setAttribute('aria-label', 'مفاتيح المعلم');
