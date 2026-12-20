@@ -5412,7 +5412,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   ];
 
   var S = {
-    auth: null, authLoaded: false, tabs: {}, loaded: false, readErr: false,
+    auth: null, authLoaded: false, authErr: false, tabs: {}, loaded: false, readErr: false,
     student: null, stuErr: false, authed: false, tcode: null, tErr: false,
     mode: 'wait', err: '', busy: false
   };
@@ -5574,10 +5574,16 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
   function setSession(v) { try { v ? sessionStorage.setItem(SKEY, '1') : sessionStorage.removeItem(SKEY) } catch (e) {} }
 
   /* ───── القراءة ───── */
+  /* settings/* مقفولة على المعلم، والقراءة بتحصل قبل ما الدخول يخلص —
+     فالفشل هنا معناه «لسه مش داخل»، مش «مفيش حساب». */
+  var WATCHING = false;
+  var RPATHS = ['/settings/admin/auth', '/settings/admin/tabs', '/settings/student', '/settings/teacher'];
   function watch() {
+    if (WATCHING) return;
+    WATCHING = true;
     DB.ref(R + '/settings/admin/auth').on('value', function (s) {
-      S.auth = s.val() || null; S.authLoaded = true; S.readErr = false; syncMode()
-    }, function () { S.authLoaded = true; S.readErr = true; syncMode() });
+      S.auth = s.val() || null; S.authLoaded = true; S.authErr = false; S.readErr = false; syncMode()
+    }, function () { S.authLoaded = true; S.authErr = true; S.readErr = true; syncMode() });
     DB.ref(R + '/settings/admin/tabs').on('value', function (s) {
       S.tabs = s.val() || {}; S.loaded = true; S.readErr = false; applyTabs(); paintConsole()
     }, function () { S.loaded = true; S.readErr = true; applyTabs(); paintConsole() });
@@ -5587,6 +5593,24 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     DB.ref(R + '/settings/teacher').on('value', function (s) {
       S.tcode = s.val() || null; S.tErr = false; paintCode()
     }, function () { S.tErr = true; paintCode() });
+  }
+  function unwatch() {
+    if (!WATCHING) return;
+    WATCHING = false;
+    RPATHS.forEach(function (p) { try { DB.ref(R + p).off() } catch (e) {} });
+  }
+  /* بعد الدخول: الليستر اللي فشل بيتشال ويتعمل من أول وجديد — مش بيتضاف جنبه */
+  function reloadAuth(n) {
+    if (n == null) n = 2;
+    unwatch(); watch();
+    if (n > 0) setTimeout(function () { if (S.authErr || S.readErr) reloadAuth(n - 1) }, 1400);
+  }
+  /* الدخول بيحصل بعد فتح الصفحة، فالقراءة بتتعاد مع كل جلسة معلم */
+  function hookAuth() {
+    try {
+      if (typeof auth === 'undefined' || !auth || !auth.onAuthStateChanged) return;
+      auth.onAuthStateChanged(function (u) { if (u) reloadAuth(2) })
+    } catch (e) {}
   }
 
   /* ───── الكتابة ───── */
@@ -5614,8 +5638,12 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
 
   /* ───── رسم الصفحة ───── */
   function syncMode() {
-    if (S.authed && S.authLoaded && !S.auth) { S.authed = false; setSession(false) }
-    var m = !S.authLoaded ? 'wait' : (S.authed ? 'console' : (S.auth ? 'login' : 'setup'));
+    if (S.authed && S.authLoaded && !S.authErr && !S.auth) { S.authed = false; setSession(false) }
+    /* قراءة مرفوضة ≠ مفيش حساب: شاشة «أول مرة» بتظهر بس لما القراءة تنجح وتلاقي نود فاضي */
+    var m = !S.authLoaded ? 'wait'
+      : (S.authed ? 'console'
+        : (S.authErr ? 'retry'
+          : (S.auth ? 'login' : 'setup')));
     if (m !== S.mode) { S.mode = m; S.err = ''; paintPage() }
     else paintCode()
   }
@@ -5625,12 +5653,13 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     ensureTabs();
     if (S.authed) {
       host.innerHTML = consoleHTML();
-      paintConsole(); paintCode();
+      paintConsole(); paintCode(); paintPass();
       bindConsole();
       return
     }
     if (S.mode === 'setup') { host.innerHTML = setupHTML(); bindGate(); return }
     if (S.mode === 'login') { host.innerHTML = loginHTML(); bindGate(); return }
+    if (S.mode === 'retry') { host.innerHTML = retryHTML(); bindGate(); return }
     host.innerHTML = '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>بقرا بيانات المكان…</p></div>'
   }
 
@@ -5652,6 +5681,12 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
       '<div class="ad2-er" id="ad2-er"></div>' +
       '<button type="button" class="ad2-btn" id="ad2-login">دخول</button></div>'
   }
+  function retryHTML() {
+    return '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>المكان ده مقفول بحساب الأدمن.</p></div>' +
+      '<div class="ad2-card ad2-gate"><div class="ad2-gh"><i class="fas fa-rotate-right"></i><div><b>مش قادر أقرا حساب الأدمن دلوقتي</b><small>القراءة اترفضت من فايربيس. مش هعرض شاشة «أول مرة» عشان مفيش حساب يتكتب فوقه بالغلط — جرّب تاني، ولو فضلت مرفوضة يبقى محتاج مراجعة صلاحيات.</small></div></div>' +
+      '<div class="ad2-er" id="ad2-er"></div>' +
+      '<button type="button" class="ad2-btn" id="ad2-retry">جرّب تاني</button></div>'
+  }
 
   function consoleHTML() {
     return '<div class="ad2-ph"><h1>مفاتيح المعلم</h1><p>كل تاب في اللوحة وكل حاجة في موقع الطالب، بمفتاح واحد لكل واحدة. اللي بتقفله بيختفي من مكانه، واللي بتفتحه بيرجع زي ما كان.</p>' +
@@ -5659,6 +5694,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
       '<div class="ad2-card" id="ad2-c-tabs"></div>' +
       '<div class="ad2-card" id="ad2-c-code"></div>' +
       '<div class="ad2-card" id="ad2-c-stu"></div>' +
+      '<div class="ad2-card" id="ad2-c-pass"></div>' +
       '<div class="ad2-foot" id="ad2-foot"></div>' +
       '<div class="ad2-row"><button type="button" class="ad2-btn g" id="ad2-out"><i class="fas fa-right-from-bracket"></i> خروج من الأدمن</button></div>' +
       '<div class="ad2-toast" id="ad2-toast"></div>'
@@ -5731,9 +5767,67 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
       .catch(function () { toast('محصلش حفظ، جرّب تاني', 1) })
   }
 
+  /* ───── تغيير باسورد الأدمن ───── */
+  function perr(msg) { var e = $('#ad2-per'); if (e) e.textContent = msg }
+  function paintPass() {
+    var host = $('#ad2-c-pass'); if (!host || S.mode !== 'console') return;
+    var a = S.auth, has = !!(a && a.hash);
+    host.innerHTML = '<div class="ad2-ch"><div><b>تغيير باسورد الأدمن</b><small>نفس الحساب اللي بتفتح بيه المكان ده. بيتكتب هاش جديد في نفس النود، ومفيش أي حاجة تانية بتتغير.</small></div><span class="n">' + (has ? esc(String(a.email || '—')) : 'مش متسجّل') + '</span></div>' +
+      (has ? '<div class="ad2-gate">' +
+        '<label class="ad2-lb">الباسورد الحالي</label><input class="ad2-in" id="ad2-pc" type="password" dir="ltr" autocomplete="current-password" placeholder="الباسورد الحالي">' +
+        '<label class="ad2-lb">الباسورد الجديد</label><input class="ad2-in" id="ad2-pn" type="password" dir="ltr" autocomplete="new-password" placeholder="8 حروف على الأقل">' +
+        '<label class="ad2-lb">الباسورد الجديد تاني</label><input class="ad2-in" id="ad2-pn2" type="password" dir="ltr" autocomplete="new-password" placeholder="نفس الباسورد">' +
+        '<div class="ad2-er" id="ad2-per"></div>' +
+        '<button type="button" class="ad2-btn" id="ad2-psave">حفظ الباسورد الجديد</button>' +
+        '<p class="ad2-tip">مفيش استرجاع: لو الباسورد الحالي مش متأكد منه، متحفظش.</p></div>'
+        : '<div class="ad2-note">مفيش حساب أدمن متسجّل — اعمله من شاشة أول مرة.</div>');
+    var b = $('#ad2-psave'); if (b) b.onclick = savePass;
+    var n2 = $('#ad2-pn2');
+    if (n2) n2.addEventListener('keydown', function (e) { if (e.key === 'Enter') savePass() });
+  }
+  var ptries = 0;
+  function savePass() {
+    if (S.busy) return;
+    var a = S.auth;
+    if (!a || !a.hash) { perr('مفيش حساب أدمن متسجّل'); return }
+    if (Date.now() < lockUntil) { perr('استنى شوية وجرب تاني'); return }
+    var c = String(($('#ad2-pc') || {}).value || ''), n1 = String(($('#ad2-pn') || {}).value || ''), n2 = String(($('#ad2-pn2') || {}).value || '');
+    if (!c) { perr('اكتب الباسورد الحالي'); return }
+    if (n1.length < 8) { perr('الباسورد الجديد 8 حروف على الأقل'); return }
+    if (n1 !== n2) { perr('الباسوردين الجديدين مش زي بعض'); return }
+    if (!(window.crypto && window.crypto.subtle)) { perr('المتصفح ده مش بيدعم التشفير'); return }
+    S.busy = true; perr('');
+    hashPass(c, a.salt, +a.iter || ITER).then(function (h) {
+      if (!same(h, a.hash)) {
+        S.busy = false; ptries++;
+        if (ptries >= 5) { lockUntil = Date.now() + 30000; ptries = 0; perr('محاولات كتير — استنى 30 ثانية') }
+        else perr('الباسورد الحالي غلط');
+        return
+      }
+      var salt = b64(window.crypto.getRandomValues(new Uint8Array(16)));
+      return hashPass(n1, salt, ITER).then(function (h2) {
+        return DB.ref(R + '/settings/admin/auth').update({
+          alg: 'PBKDF2-SHA256', iter: ITER, salt: salt, hash: h2, at: Date.now()
+        })
+      }).then(function () {
+        S.busy = false; ptries = 0; lockUntil = 0;
+        toast('الباسورد اتغير');
+        DB.ref(R + '/settings/admin/auth').once('value').then(function (s) {
+          var v = s.val(); if (v) { S.auth = v; paintPass() }
+        }).catch(function () { paintPass() })
+      })
+    }).catch(function () { S.busy = false; perr('محصلش حفظ — جرّب تاني') })
+  }
+
   /* ───── الأحداث ───── */
   function bindGate() {
     var go1 = $('#ad2-setup'), li = $('#ad2-login'), pw = $('#ad2-pw');
+    var rt = $('#ad2-retry');
+    if (rt) rt.onclick = function () {
+      rt.disabled = true; rt.textContent = 'بحاول…';
+      reloadAuth(2);
+      setTimeout(function () { var b = $('#ad2-retry'); if (b) { b.disabled = false; b.textContent = 'جرّب تاني' } }, 4600)
+    };
     if (go1) go1.onclick = doSetup;
     if (li) li.onclick = doLogin;
     if (pw) pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (go1) doSetup(); else doLogin() } });
@@ -5833,6 +5927,7 @@ body.dark .rved-pv{background:rgba(255,255,255,.02)}
     ensurePage();
     guardGo();
     watch();
+    hookAuth();
     hookTop();
     ensureTile();
     setTimeout(ensureTile, 300);
