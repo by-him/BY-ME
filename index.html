@@ -1988,7 +1988,7 @@ $('#em').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pw').focus()});
 $('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 let ENTERED=false;
 function enter(){if(ENTERED)return;ENTERED=true;unwait();$('#login').classList.add('hide');$('#app').classList.remove('hide');
- const start=()=>{try{window.BYProctorBoot&&window.BYProctorBoot()}catch(e){};boot();if(window.BYPush){var _pi=function(){try{BYPush.init({role:'teacher',accent:'#2fa57a'})}catch(e){}};try{DB.ref(R+'/settings/teacher/pushKey').get().then(function(s){var k=s.val();if(k)try{BYPush.setKey(String(k))}catch(e){}}).catch(function(){}).then(_pi)}catch(e){_pi()}}};
+ const start=()=>{try{window.BYProctorBoot&&window.BYProctorBoot()}catch(e){};boot();if(window.BYPush){var _pi=function(){try{BYPush.init({role:'teacher',accent:'#2fa57a'})}catch(e){}};try{ref('settings/teacher/pushKey').get().then(function(s){var k=s.val();if(k)try{BYPush.setKey(String(k))}catch(e){}}).catch(function(){}).then(_pi)}catch(e){_pi()}}};
  if(window.BYProctorBoot)start();else setTimeout(start,0)}
 $('#out').onclick=()=>{const em=(auth&&auth.currentUser&&auth.currentUser.email)||'';if(!confirm('تسجيل الخروج من اللوحة؟'+(em?'\n'+em:'')))return;if(!auth){location.reload();return}auth.signOut().then(()=>location.reload()).catch(()=>location.reload())};
 if(auth){
